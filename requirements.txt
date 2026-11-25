@@ -1,0 +1,12 @@
+numpy
+scipy
+pillow
+opencv-python
+transformers
+pandas
+tqdm
+torch==2.8.0
+torchvision==0.23.0
+kornia
+lomatch==1.2.0
+git+https://github.com/cvg/LightGlue.git

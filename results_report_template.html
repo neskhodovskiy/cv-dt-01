@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Звіт дослідження</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#17283b;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:32px 20px}header{background:#173552;color:white;padding:32px;border-radius:16px}
+h1{font-size:clamp(26px,4vw,42px);line-height:1.15;margin:12px 0}h2{margin:0 0 16px;font-size:23px}h3{font-size:16px;margin:0 0 12px}
+.tag{font-size:12px;letter-spacing:.15em;color:#a4d4ef}section{background:white;margin:22px 0;padding:24px;border-radius:12px;border:1px solid #dde5ed}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e3eaf0}th{background:#edf3f8;white-space:nowrap}tr:nth-child(even){background:#f7f9fc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:20px}
+.chart{border:1px solid #dde5ed;border-radius:9px;padding:16px}.barrow{display:grid;grid-template-columns:minmax(100px,1.3fr) 1fr 80px;gap:10px;align-items:center;margin:10px 0;font-size:12px}
+.track{background:#e8eef4;border-radius:4px;height:14px;overflow:hidden}.bar{background:#367eae;height:100%;border-radius:4px}.barrow strong{text-align:right}
+summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-align:center;padding:16px}
+</style>
+</head>
+<body><main>
+{% set metrics = ['Top-1', 'Top-3', 'Top-5', 'MRR'] %}
+{% set times = ['mean_ms', 'median_ms', 'p95_ms', 'total_s', 'pairs'] %}
+{% macro fmt(value) %}{% if value is none %}—{% elif value is float %}{{ '%.3f'|format(value) }}{% else %}{{ value }}{% endif %}{% endmacro %}
+{% macro head(labels) %}<thead><tr>{% for label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>{% endmacro %}
+{% macro bar(name, value, maximum, unit='') %}
+<div class="barrow"><span>{{ name }}</span><div class="track"><div class="bar" style="width:{{ '%.2f'|format(100 * value / maximum if maximum else 0) }}%"></div></div><strong>{{ '%.2f'|format(value) }}{{ unit }}</strong></div>
+{% endmacro %}
+{% macro method_section(title, methods, note='') %}
+{% if methods %}<section><h2>{{ title }}</h2>{% if note %}<p>{{ note }}</p>{% endif %}
+<div class="scroll"><table>{{ head(['Метод'] + metrics + ['Сер. мс','Медіана мс','P95 мс','Усього с','Пар']) }}<tbody>
+{% for name, item in methods.items() %}<tr><td>{{ name }}</td>{% for m in metrics %}<td>{{ fmt(item.metrics[m]) }}</td>{% endfor %}{% for t in times %}<td>{{ fmt(item.timing[t]) }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div><div class="grid">
+{% for m in metrics %}<div class="chart"><h3>{{ m }}</h3>{% for name,item in methods.items() %}{{ bar(name,item.metrics[m],1) }}{% endfor %}</div>{% endfor %}
+{% set maximum = methods.values()|map(attribute='timing.mean_ms')|max %}
+<div class="chart"><h3>Середній час на пару</h3>{% for name,item in methods.items() %}{{ bar(name,item.timing.mean_ms,maximum,' мс') }}{% endfor %}</div>
+</div></section>{% endif %}
+{% endmacro %}
+{% set cfg = data.config %}
+<header><div class="tag">РЕЗУЛЬТАТИ ДОСЛІДЖЕННЯ</div><h1>Матчинг та семантична сегментація зображень</h1><p>{{ cfg.queries }} запитів · {{ cfg.candidates_per_query }} кандидатів на запит · {{ cfg.device }}</p></header>
+<section><h2>Конфігурація</h2><div class="scroll"><table>{{ head(['Параметр','Значення']) }}<tbody>{% for k,v in cfg.items() if k != 'versions' %}<tr><td>{{ k }}</td><td>{{ fmt(v) }}</td></tr>{% endfor %}</tbody></table></div>
+<h3>Версії пакетів</h3><div class="scroll"><table>{{ head(['Пакет','Версія']) }}<tbody>{% for k,v in cfg.get('versions',{}).items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</tbody></table></div></section>
+{{ method_section('1. Базова оцінка LightGlue', data.get('stage1',{})) }}
+{{ method_section('2. Геометрична перевірка MAGSAC', data.get('stage2',{})) }}
+{{ method_section('3. SegFormer та RAG', data.get('stage3',{}), 'Час чистого SegFormer вимірюється без RAG; час SegFormer + RAG додатково включає побудову та порівняння графів.') }}
+{% if data.get('stage4') %}<section><h2>4. Взаємодоповнюваність</h2><p>Відновлення пропусків матчера за Top-5 сегментації; — означає відсутність пропусків.</p>
+<div class="scroll"><table>{{ head(['Матчер','Сегментація','K','Пропуски','Відновлено Top-5','Частка','Відновлено при K','Обидва пропустили','Об’єднана повнота']) }}<tbody>
+{% for matcher,variants in data.stage4.items() %}{% for seg,report in variants.items() %}{% for k,item in report.items() %}
+<tr><td>{{ matcher }}</td><td>{{ seg }}</td><td>{{ k }}</td>{% for field in ['matcher_misses','recovered_by_segmentation_top5','recovery_rate','recovered_at_same_k','both_miss_at_same_k','union_recall_same_k'] %}<td>{{ fmt(item[field]) }}</td>{% endfor %}</tr>
+{% endfor %}{% endfor %}{% endfor %}</tbody></table></div><div class="grid">
+{% for matcher,variants in data.stage4.items() %}{% for seg,report in variants.items() %}<div class="chart"><h3>{{ matcher }} / {{ seg }}: відновлені пропуски</h3>{% for k,item in report.items() %}{{ bar(k,item.recovered_by_segmentation_top5,cfg.queries) }}{% endfor %}</div>{% endfor %}{% endfor %}
+</div></section>{% endif %}
+{% set stage5 = data.get('stage5',{}) %}
+{{ method_section('5. Сегментація проти матчера',stage5.get('methods',{}),'Незалежне початкове ранжування без MAGSAC, RAG та об’єднання балів.') }}
+{% if stage5 %}<section><h2>Різниця SegFormer − LightGlue</h2><div class="scroll"><table>{{ head(metrics) }}<tbody><tr>{% for m in metrics %}<td>{{ fmt(stage5.delta_segformer_vs_lightglue[m]) }}</td>{% endfor %}</tr></tbody></table></div><p>Відношення часу SegFormer / LightGlue: <strong>{{ '%.3f'|format(stage5.time_ratio_segformer_vs_lightglue) }}×</strong></p></section>{% endif %}
+<section><h2>Ранги за кожним запитом</h2><details><summary>Показати детальну таблицю</summary><div class="scroll"><table>{{ head(['Метод','Запит','Ранг','Ранжування кандидатів']) }}<tbody>
+{% for stage in ['stage1','stage2','stage3'] %}{% for name,item in data.get(stage,{}).items() %}{% for row in item.queries %}<tr><td>{{ name }}</td><td>{{ row.query }}</td><td>{{ row.rank }}</td><td>{{ row.ranking|join(', ') }}</td></tr>{% endfor %}{% endfor %}{% endfor %}
+{% for row in stage5.get('methods',{}).get('SegFormer',{}).get('queries',[]) %}<tr><td>SegFormer (без RAG)</td><td>{{ row.query }}</td><td>{{ row.rank }}</td><td>{{ row.ranking|join(', ') }}</td></tr>{% endfor %}
+</tbody></table></div></details></section>
+<footer>Джерело: results.json · Значення Top-K та MRR наведено в діапазоні 0–1.</footer>
+</main></body></html>

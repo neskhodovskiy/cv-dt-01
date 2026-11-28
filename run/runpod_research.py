@@ -22,8 +22,33 @@ GPU_RANK = ("H200", "H100", "B200", "RTX 5090", "A100", "RTX 4090", "RTX 6000 Ad
 
 
 def cli(*args, timeout=60):
-    result = subprocess.run(["runpodctl", *args], capture_output=True, text=True, timeout=timeout, check=True)
+    result = subprocess.run(["runpodctl", *args], capture_output=True, text=True, timeout=timeout)
+    if result.returncode:
+        print(f"RunPod CLI: {result.stderr.strip() or result.stdout.strip() or 'No error details'}", flush=True)
+        result.check_returncode()
     return json.loads(result.stdout)
+
+
+def create_expiry_args(allow_local_expiry):
+    help_text = subprocess.check_output(["runpodctl", "pod", "create", "--help"], text=True)
+    if "--terminate-after" in help_text:
+        return ["--terminate-after", "100m"]
+    if not allow_local_expiry:
+        raise RuntimeError("Installed runpodctl does not support --terminate-after. "
+                           "Use --allow-local-expiry to rely on local cleanup (keep the computer online).")
+    print("WARNING: server-side expiry is unavailable; local deadline and cleanup only.", flush=True)
+    return []
+
+
+def is_capacity_error(exc):
+    if not isinstance(exc, subprocess.CalledProcessError):
+        return False
+    message = ((exc.stderr or "") + " " + (exc.stdout or "")).lower()
+    return any(phrase in message for phrase in (
+        "no available gpu", "no available machine", "no instances available", "no capacity",
+        "out of stock", "insufficient capacity", "no suitable machine", "not enough gpus",
+        "gpu is unavailable", "gpu unavailable", "gpu type is not available",
+    ))
 
 
 def api(path, method="GET"):
@@ -98,7 +123,7 @@ def terminate(pod_id):
         except Exception as exc:
             print(f"Termination attempt {attempt + 1}: {type(exc).__name__}", flush=True)
         time.sleep(5)
-    raise RuntimeError(f"Could not confirm termination of {pod_id}; check console. Server-side expiry is the backup.")
+    raise RuntimeError(f"Could not confirm termination of {pod_id}; terminate it in the RunPod console immediately.")
 
 
 def main():
@@ -108,6 +133,7 @@ def main():
     parser.add_argument("--limit", type=int, default=None, help="Override LIMIT in the notebook")
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
     parser.add_argument("--dry-run", action="store_true", help="List eligible GPUs, never create a Pod")
+    parser.add_argument("--allow-local-expiry", action="store_true", help="Allow CLI without server-side automatic termination; keep this host running")
     args = parser.parse_args()
     if not os.environ.get("RUNPOD_API_KEY"):
         parser.error("Set RUNPOD_API_KEY in the environment")
@@ -121,6 +147,7 @@ def main():
     pod_id = None
     try:
         if not args.dry_run:
+            expiry_args = create_expiry_args(args.allow_local_expiry)
             # Fail before billing if the branch cannot be cloned with the supplied access.
             git_env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
             subprocess.run(clone_command(args.repo, args.branch), env=git_env,
@@ -130,8 +157,7 @@ def main():
             print("Eligible GPUs:", [(x[3], x[2]) for x in options], flush=True)
             if args.dry_run:
                 return
-            if options:
-                _, _, price, gpu_id = options[0]
+            for _, _, price, gpu_id in options:
                 print(f"Creating {gpu_id} at quoted ${price:.2f}/h; max rental 100 minutes", flush=True)
                 deadline = time.monotonic() + MAX_SECONDS
                 # One create attempt only: an ambiguous response can mean a billable Pod was created.
@@ -140,18 +166,21 @@ def main():
                                   "--gpu-id", gpu_id, "--gpu-count", "1", "--cloud-type", "SECURE",
                                   "--container-disk-in-gb", "40", "--volume-in-gb", "0",
                                   "--ports", "22/tcp", "--min-cuda-version", "12.9",
-                                  "--terminate-after", "100m", timeout=90)
+                                  *expiry_args, timeout=90)
                     pod_id = created["id"]
-                except Exception:
+                except Exception as exc:
                     # Reconcile by unique name; never issue a second create after uncertain outcome.
-                    try:
-                        matches = [p for p in api("pods")["pods"] if p["name"] == name]
-                        if len(matches) == 1:
-                            pod_id = matches[0]["id"]
-                    finally:
-                        if not pod_id:
-                            print(f"Creation status uncertain. Check RunPod for {name}; no retry was issued.", flush=True)
+                    matches = [p for p in api("pods")["pods"] if p["name"] == name]
+                    if len(matches) == 1:
+                        pod_id = matches[0]["id"]
+                    if not matches and is_capacity_error(exc):
+                        print(f"{gpu_id} is no longer available; trying next GPU.", flush=True)
+                        continue
+                    if not pod_id:
+                        print(f"Creation status uncertain or request rejected. Check RunPod for {name}; no retry was issued.", flush=True)
                     raise
+                break
+            if pod_id:
                 break
             if time.monotonic() >= deadline_wait:
                 raise TimeoutError("No eligible GPU became available")

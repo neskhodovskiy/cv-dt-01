@@ -2,6 +2,7 @@
 """Run one bounded research job on a RunPod GPU, then terminate the Pod."""
 import argparse
 import json
+import logging
 import os
 from pathlib import Path
 import shlex
@@ -9,6 +10,7 @@ import signal
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -18,11 +20,16 @@ IMAGE = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404"
 MAX_RATE = 0.50
 MAX_SECONDS = 100 * 60  # $0.833 compute at the maximum rate; reserve for storage/cleanup.
 POLL = 2
+SSH_STARTUP_SECONDS = 180
+VOLUME_NAME = "cv-dt-01-cache"
+VOLUME_SIZE_GB = 50
+REMOTE_RESEARCH = "/tmp/research"
+LOG = logging.getLogger("runpod_research")
 GPU_RANK = ("H200", "H100", "B200", "RTX 5090", "A100", "RTX 4090", "RTX 6000 Ada", "L40S", "L40", "RTX 3090", "A6000", "A5000", "A40")
 
 
 def cli(*args, timeout=60):
-    result = subprocess.run(["runpodctl", *args], capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(["runpodctl", *args], capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
     if result.returncode:
         print(f"RunPod CLI: {result.stderr.strip() or result.stdout.strip() or 'No error details'}", flush=True)
         result.check_returncode()
@@ -30,7 +37,7 @@ def cli(*args, timeout=60):
 
 
 def create_expiry_args(allow_local_expiry):
-    help_text = subprocess.check_output(["runpodctl", "pod", "create", "--help"], text=True)
+    help_text = subprocess.check_output(["runpodctl", "pod", "create", "--help"], encoding="utf-8", errors="replace")
     if "--terminate-after" in help_text:
         return ["--terminate-after", "100m"]
     if not allow_local_expiry:
@@ -59,7 +66,7 @@ def api(path, method="GET"):
         return json.loads(body) if body else None
 
 
-def candidates(gpus):
+def candidates(gpus, data_center=None):
     choices = []
     for gpu in gpus:
         price = gpu.get("securePricePerHr")
@@ -67,10 +74,61 @@ def candidates(gpus):
             continue
         if not 0 < price <= MAX_RATE or gpu.get("memoryInGb", 0) < 16:
             continue
+        if data_center and data_center not in available_centers(gpu):
+            continue
         name = gpu["gpuId"]
         rank = next((i for i, model in enumerate(GPU_RANK) if model in name), len(GPU_RANK))
         choices.append((rank, -gpu["memoryInGb"], price, name))
     return sorted(choices)
+
+
+def available_centers(gpu):
+    return {entry["dataCenterId"] for entry in gpu.get("dataCenterAvailability", [])
+            if entry.get("stockStatus", "").lower() in {"low", "medium", "high"}}
+
+
+def find_volume(name):
+    matches = []
+    path = "network-volumes"
+    while True:
+        page = api(path)
+        matches.extend(v for v in page["networkVolumes"] if v["name"] == name)
+        cursor = page.get("pagination", {}).get("nextCursor")
+        if not cursor:
+            break
+        path = "network-volumes?" + urllib.parse.urlencode({"cursor": cursor})
+    if len(matches) > 1:
+        raise RuntimeError(f"Multiple network volumes named {name!r}; choose a unique --volume-name")
+    return matches[0] if matches else None
+
+
+def preferred_center(gpus, options):
+    # Start with the highest-ranked affordable GPU, then prefer a center with
+    # more eligible GPU models to improve future placement opportunities.
+    by_id = {gpu["gpuId"]: gpu for gpu in gpus}
+    for _, _, _, gpu_id in options:
+        centers = available_centers(by_id[gpu_id])
+        if centers:
+            return min(centers, key=lambda dc: (-len(candidates(gpus, dc)), dc))
+    return None
+
+
+def create_volume(name, size, data_center):
+    LOG.info("Creating persistent volume %s (%s GB) in %s", name, size, data_center)
+    # Do not retry an ambiguous creation: a persistent billable volume may exist.
+    try:
+        cli("network-volume", "create", "--name", name, "--size", str(size),
+            "--data-center-id", data_center)
+    except Exception:
+        LOG.warning("Volume creation response failed; checking for an existing volume by name")
+        found = find_volume(name)
+        if found is None:
+            raise
+        return found
+    found = find_volume(name)
+    if found is None:
+        raise RuntimeError(f"Volume {name!r} was not returned by the catalog; check RunPod before retrying")
+    return found
 
 
 def remaining(deadline):
@@ -89,25 +147,54 @@ def clone_command(repo, branch, target=None):
     return [*git, "clone", "--depth", "1", "--branch", branch, repo, target]
 
 
-def ssh_args(connection, known_hosts):
-    return ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+def ssh_args(connection, known_hosts, identity_file=None):
+    args = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
             "-o", "StrictHostKeyChecking=accept-new", "-o", f"UserKnownHostsFile={known_hosts}",
-            "-p", str(connection["port"]), f"{connection['username']}@{connection['host']}"]
+            "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3"]
+    if identity_file:
+        args += ["-i", str(identity_file), "-o", "IdentitiesOnly=yes"]
+    return args + ["-p", str(connection["port"]), f"{connection['username']}@{connection['host']}"]
 
 
-def wait_for_ssh(pod_id, deadline, known_hosts):
-    while remaining(deadline) > 20:
+def wait_for_ssh(pod_id, deadline, known_hosts, startup_seconds=SSH_STARTUP_SECONDS, identity_file=None):
+    startup_deadline = min(deadline, time.monotonic() + startup_seconds)
+    attempt = 0
+    LOG.info("Waiting for direct SSH on pod %s (startup timeout %ss)", pod_id, startup_seconds)
+    while time.monotonic() < startup_deadline:
+        attempt += 1
         pod = api(f"pods/{pod_id}")
         if not 0 < float(pod["cost"]) <= MAX_RATE:
             raise RuntimeError(f"Unexpected hourly compute rate: {pod['cost']}")
-        connection = pod.get("ssh", {}).get("direct")
+        ssh_info = pod.get("ssh") or {}
+        connection = ssh_info.get("direct")
+        LOG.info("SSH attempt %s: pod status=%s, rate=$%.3f/h, direct=%s, proxy=%s, time left=%ss",
+                 attempt, pod.get("status"), float(pod["cost"]), bool(connection),
+                 bool(ssh_info.get("proxy")), max(0, int(startup_deadline - time.monotonic())))
         if connection and pod["status"] == "RUNNING":
-            args = ssh_args(connection, known_hosts)
-            probe = subprocess.run([*args, "true"], capture_output=True, timeout=15)
-            if probe.returncode == 0:
-                return args
-        time.sleep(10)
-    raise TimeoutError("Pod did not become reachable")
+            args = ssh_args(connection, known_hosts, identity_file)
+            LOG.info("Connecting to %s@%s:%s using %s", connection["username"], connection["host"],
+                     connection["port"], str(identity_file) if identity_file else "default SSH identities/agent")
+            try:
+                probe = subprocess.run([args[0], "-v", *args[1:], "true"], capture_output=True,
+                                       encoding="utf-8", errors="replace",
+                                       timeout=max(1, min(15, int(startup_deadline - time.monotonic()))))
+                if probe.returncode == 0:
+                    LOG.info("SSH authenticated successfully; starting remote work")
+                    return args
+                LOG.warning("SSH failed (exit %s): %s", probe.returncode, probe.stderr.strip() or probe.stdout.strip() or "no diagnostics")
+                if "permission denied" in probe.stderr.lower():
+                    LOG.warning("Authentication rejected: check RunPod account SSH public key and local --ssh-key.")
+            except subprocess.TimeoutExpired as exc:
+                stderr = exc.stderr
+                if isinstance(stderr, bytes):
+                    stderr = stderr.decode("utf-8", errors="replace")
+                LOG.warning("SSH probe timed out: %s", stderr or "no diagnostics")
+        elif ssh_info.get("proxy") and not connection:
+            LOG.warning("RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.")
+        else:
+            LOG.info("Waiting for RUNNING status and public TCP/22 mapping")
+        time.sleep(max(0, min(5, startup_deadline - time.monotonic())))
+    raise TimeoutError(f"Pod {pod_id} did not become reachable within {startup_seconds}s; terminating to save budget")
 
 
 def terminate(pod_id):
@@ -134,17 +221,30 @@ def main():
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
     parser.add_argument("--dry-run", action="store_true", help="List eligible GPUs, never create a Pod")
     parser.add_argument("--allow-local-expiry", action="store_true", help="Allow CLI without server-side automatic termination; keep this host running")
+    parser.add_argument("--ssh-timeout", type=int, default=SSH_STARTUP_SECONDS, help="Maximum seconds to wait for direct SSH (default 180)")
+    parser.add_argument("--ssh-key", type=Path, help="Local SSH private key corresponding to the public key registered in RunPod")
+    parser.add_argument("--volume-name", default=VOLUME_NAME, help="Persistent network volume name (reused by name)")
+    parser.add_argument("--volume-size", type=int, default=VOLUME_SIZE_GB, help="New volume size in GB (existing volume is not resized)")
     args = parser.parse_args()
     if not os.environ.get("RUNPOD_API_KEY"):
         parser.error("Set RUNPOD_API_KEY in the environment")
     if args.limit is not None and not 1 <= args.limit <= 100:
         parser.error("--limit must be between 1 and 100")
+    if not 10 <= args.volume_size <= 4096:
+        parser.error("--volume-size must be between 10 and 4096 GB")
+    if not 10 <= args.ssh_timeout <= MAX_SECONDS - 120:
+        parser.error("--ssh-timeout must be between 10 and 5880 seconds")
+    if args.ssh_key:
+        args.ssh_key = args.ssh_key.expanduser().resolve()
+        if not args.ssh_key.is_file():
+            parser.error("--ssh-key does not exist")
     if not args.repo.startswith("https://github.com/") or "@" in args.repo:
         parser.error("Use a GitHub HTTPS clone URL without embedded credentials")
     name = "cv-research-" + uuid.uuid4().hex[:12]
     output = ROOT / "run" / "artifacts" / name
     deadline_wait = time.monotonic() + args.wait_minutes * 60 if args.wait_minutes else float("inf")
     pod_id = None
+    volume = None
     try:
         if not args.dry_run:
             expiry_args = create_expiry_args(args.allow_local_expiry)
@@ -152,11 +252,24 @@ def main():
             git_env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
             subprocess.run(clone_command(args.repo, args.branch), env=git_env,
                            stdout=subprocess.DEVNULL, check=True, timeout=30)
+            volume = find_volume(args.volume_name)
+            if volume:
+                LOG.info("Reusing network volume %s (%s GB) in %s", volume["id"], volume["size"], volume["dataCenter"])
         while True:
-            options = candidates(cli("gpu", "list"))
+            gpus = cli("gpu", "list")
+            options = candidates(gpus, volume["dataCenter"] if volume else None)
             print("Eligible GPUs:", [(x[3], x[2]) for x in options], flush=True)
             if args.dry_run:
                 return
+            if not volume and options:
+                center = preferred_center(gpus, options)
+                if center:
+                    volume = create_volume(args.volume_name, args.volume_size, center)
+                    LOG.info("Persistent volume %s ready in %s; it will not be deleted automatically", volume["id"], volume["dataCenter"])
+                    options = candidates(gpus, volume["dataCenter"])
+                else:
+                    LOG.info("No eligible GPU with a reported data center; waiting before creating storage")
+                    options = []
             for _, _, price, gpu_id in options:
                 print(f"Creating {gpu_id} at quoted ${price:.2f}/h; max rental 100 minutes", flush=True)
                 deadline = time.monotonic() + MAX_SECONDS
@@ -164,7 +277,8 @@ def main():
                 try:
                     created = cli("pod", "create", "--name", name, "--image", IMAGE,
                                   "--gpu-id", gpu_id, "--gpu-count", "1", "--cloud-type", "SECURE",
-                                  "--container-disk-in-gb", "40", "--volume-in-gb", "0",
+                                  "--container-disk-in-gb", "40", "--network-volume-id", volume["id"],
+                                  "--data-center-ids", volume["dataCenter"], "--volume-mount-path", "/workspace",
                                   "--ports", "22/tcp", "--min-cuda-version", "12.9",
                                   *expiry_args, timeout=90)
                     pod_id = created["id"]
@@ -188,30 +302,40 @@ def main():
             time.sleep(POLL)
 
         output.mkdir(parents=True, exist_ok=False)
+        file_handler = logging.FileHandler(output / "local.log", encoding="utf-8")
+        file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        LOG.addHandler(file_handler)
         print(f"Pod ID: {pod_id}; output: {output}", flush=True)
         (output / "pod_id.txt").write_text(pod_id)
-        ssh = wait_for_ssh(pod_id, deadline, output / "known_hosts")
+        (output / "volume_id.txt").write_text(volume["id"])
+        ssh = wait_for_ssh(pod_id, deadline, output / "known_hosts", args.ssh_timeout, args.ssh_key)
+        subprocess.run([*ssh, "mountpoint -q /workspace && test -w /workspace"], check=True,
+                       timeout=min(20, remaining(deadline)))
+        LOG.info("Cloning repository branch %s", args.branch)
         # Clone on the Pod. No host SSH agent or reusable GitHub credential is forwarded.
         token = os.environ.get("GITHUB_TOKEN", "")
-        clone = "mkdir -p /workspace && " + shlex.join(clone_command(args.repo, args.branch, "/workspace/research"))
+        clone = shlex.join(clone_command(args.repo, args.branch, REMOTE_RESEARCH))
         # The token is passed over encrypted SSH stdin, never in argv or a Git URL.
         clone = 'IFS= read -r GITHUB_TOKEN; export GITHUB_TOKEN GIT_TERMINAL_PROMPT=0; ' + clone
         subprocess.run([*ssh, clone], input=token + "\n", text=True, check=True, timeout=remaining(deadline))
+        LOG.info("Repository cloned; uploading worker")
         remote = (ROOT / "run" / "worker.sh").read_text()
         worker = (ROOT / "run" / "execute_notebook.py").read_text()
-        setup = "cd /workspace/research && mkdir -p run && " + "cat > run/execute_notebook.py"
+        setup = f"cd {REMOTE_RESEARCH} && mkdir -p run && cat > run/execute_notebook.py"
         subprocess.run([*ssh, setup], input=worker, text=True, check=True, timeout=remaining(deadline))
         limit = str(args.limit) if args.limit is not None else ""
-        command = "cd /workspace/research && bash -s -- " + shlex.quote(limit)
+        command = f"cd {REMOTE_RESEARCH} && bash -s -- " + shlex.quote(limit)
         try:
+            LOG.info("Starting dependency installation and notebook execution")
             subprocess.run([*ssh, command], input=remote, text=True, check=True,
                            timeout=max(1, remaining(deadline) - 120))
         finally:
+            LOG.info("Retrieving available artifacts before termination")
             # Retrieve any completed or partial output before deleting ephemeral storage.
             for file in ("results.json", "results_report.html", "executed.ipynb", "run.log"):
                 try:
                     with (output / file).open("wb") as sink:
-                        subprocess.run([*ssh, "cat /workspace/research/" + file], stdout=sink,
+                        subprocess.run([*ssh, "cat " + REMOTE_RESEARCH + "/" + file], stdout=sink,
                                        check=True, timeout=min(30, remaining(deadline)))
                 except Exception:
                     print(f"Could not retrieve {file}", flush=True)
@@ -220,9 +344,14 @@ def main():
         print(f"Results saved in {output}", flush=True)
     finally:
         if pod_id:
+            LOG.info("Terminating pod %s", pod_id)
             terminate(pod_id)
 
 
 if __name__ == "__main__":
+    LOG.setLevel(logging.INFO)
+    console = logging.StreamHandler()
+    console.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+    LOG.addHandler(console)
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     main()

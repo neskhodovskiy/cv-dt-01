@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 exec > >(tee run.log) 2>&1
+# Network volume persists independently of the Pod. Fail rather than cache on ephemeral disk.
+mountpoint -q /workspace
+export HF_HOME=/workspace/cache/huggingface
+export TORCH_HOME=/workspace/cache/torch
+export PIP_CACHE_DIR=/workspace/cache/pip
+mkdir -p "$HF_HOME" "$TORCH_HOME" "$PIP_CACHE_DIR"
+echo "Persistent caches: HF_HOME=$HF_HOME TORCH_HOME=$TORCH_HOME PIP_CACHE_DIR=$PIP_CACHE_DIR"
 python3.12 -m venv .runpod-venv
 source .runpod-venv/bin/activate
 python -m pip install --upgrade pip

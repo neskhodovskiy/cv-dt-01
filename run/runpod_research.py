@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGE = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404"
 MAX_RATE = 0.50
 MAX_SECONDS = 100 * 60  # $0.833 compute at the maximum rate; reserve for storage/cleanup.
-POLL = 30
+POLL = 2
 GPU_RANK = ("H200", "H100", "B200", "RTX 5090", "A100", "RTX 4090", "RTX 6000 Ada", "L40S", "L40", "RTX 3090", "A6000", "A5000", "A40")
 
 
@@ -46,7 +46,7 @@ def is_capacity_error(exc):
     message = ((exc.stderr or "") + " " + (exc.stdout or "")).lower()
     return any(phrase in message for phrase in (
         "no available gpu", "no available machine", "no instances available", "no capacity",
-        "out of stock", "insufficient capacity", "no suitable machine", "not enough gpus",
+        "no longer any instances available", "out of stock", "insufficient capacity", "no suitable machine", "not enough gpus",
         "gpu is unavailable", "gpu unavailable", "gpu type is not available",
     ))
 
@@ -184,6 +184,7 @@ def main():
                 break
             if time.monotonic() >= deadline_wait:
                 raise TimeoutError("No eligible GPU became available")
+            print(f"No eligible GPU could be allocated. Retrying in {POLL}s.", flush=True)
             time.sleep(POLL)
 
         output.mkdir(parents=True, exist_ok=False)

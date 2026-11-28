@@ -14,6 +14,8 @@ python3 run/runpod_research.py --branch develop
 
 `--dataset-url` задає адресу ZIP-архіву з папками `queries` та `candidates`. За замовчуванням використовується `https://files.nom.ua/synthetic.zip`.
 
+Адреса, розмір, SHA-256 архіву, кількість зображень і час підготовки датасету записуються до результатів дослідження.
+
 ```sh
 python3 run/runpod_research.py --dataset-url https://example.com/dataset.zip
 ```

@@ -5,3 +5,5 @@ preparation
 results.json
 data
 run/artifacts/
+/dataset/
+/dataset.zip

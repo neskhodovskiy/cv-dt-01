@@ -218,6 +218,8 @@ def main():
     parser.add_argument("--repo", default="https://github.com/neskhodovskiy/cv-dt-01.git")
     parser.add_argument("--branch", default="develop")
     parser.add_argument("--limit", type=int, default=None, help="Override LIMIT in the notebook")
+    parser.add_argument("--dataset-url", default="https://files.nom.ua/synthetic.zip",
+                        help="Dataset ZIP URL (default: %(default)s)")
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
     parser.add_argument("--dry-run", action="store_true", help="List eligible GPUs, never create a Pod")
     parser.add_argument("--allow-local-expiry", action="store_true", help="Allow CLI without server-side automatic termination; keep this host running")
@@ -324,7 +326,7 @@ def main():
         setup = f"cd {REMOTE_RESEARCH} && mkdir -p run && cat > run/execute_notebook.py"
         subprocess.run([*ssh, setup], input=worker, text=True, check=True, timeout=remaining(deadline))
         limit = str(args.limit) if args.limit is not None else ""
-        command = f"cd {REMOTE_RESEARCH} && bash -s -- " + shlex.quote(limit)
+        command = f"cd {REMOTE_RESEARCH} && " + shlex.join(["bash", "-s", "--", limit, args.dataset_url])
         try:
             LOG.info("Starting dependency installation and notebook execution")
             subprocess.run([*ssh, command], input=remote, text=True, check=True,

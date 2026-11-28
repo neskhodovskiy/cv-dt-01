@@ -1,0 +1,5 @@
+# CPython 3.11, Windows 11 x86_64, CPU (no NVIDIA GPU required).
+--extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements-common.txt
+torch==2.8.0+cpu
+torchvision==0.23.0+cpu

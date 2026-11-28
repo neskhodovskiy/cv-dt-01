@@ -1,0 +1,30 @@
+"""Execute the cloned notebook on CUDA in a real Jupyter kernel."""
+import re
+import sys
+from pathlib import Path
+
+import nbformat
+from nbclient import NotebookClient
+import torch
+
+assert torch.cuda.is_available(), "CUDA is not available on this Pod"
+print("GPU:", torch.cuda.get_device_name(0), flush=True)
+notebook = nbformat.read("image_matching_research.ipynb", as_version=4)
+for cell in notebook.cells:
+    if cell.cell_type == "code" and re.search(r'^DEVICE\s*=', cell.source, re.M):
+        cell.source = re.sub(r'^DEVICE\s*=.*$', 'DEVICE = "cuda"', cell.source, flags=re.M)
+        if len(sys.argv) > 1 and sys.argv[1]:
+            cell.source = re.sub(r'^LIMIT\s*=.*$', f'LIMIT = {int(sys.argv[1])}', cell.source, flags=re.M)
+        break
+else:
+    raise RuntimeError("Notebook DEVICE configuration not found")
+
+client = NotebookClient(notebook, kernel_name="research", timeout=5400,
+                        on_cell_start=lambda cell, cell_index: print("START", cell_index, cell.id, flush=True),
+                        on_cell_executed=lambda cell, cell_index, execute_reply: print("DONE", cell_index, execute_reply["content"]["status"], flush=True))
+try:
+    client.execute()
+finally:
+    nbformat.write(notebook, "executed.ipynb")
+for filename in ("results.json", "results_report.html"):
+    assert Path(filename).stat().st_size > 0, f"Missing artifact: {filename}"

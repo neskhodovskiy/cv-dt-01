@@ -1,0 +1,6 @@
+# CPython 3.12, Ubuntu 24.04 x86_64, NVIDIA GPU.
+# PyTorch 2.8.0 official CUDA 12.9 wheel; compatible with a CUDA 13.2-capable driver.
+--extra-index-url https://download.pytorch.org/whl/cu129
+-r requirements-common.txt
+torch==2.8.0+cu129
+torchvision==0.23.0+cu129

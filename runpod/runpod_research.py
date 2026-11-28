@@ -321,11 +321,11 @@ def main():
         clone = 'IFS= read -r GITHUB_TOKEN; export GITHUB_TOKEN GIT_TERMINAL_PROMPT=0; ' + clone
         subprocess.run([*ssh, clone], input=token + "\n", text=True, check=True, timeout=remaining(deadline))
         LOG.info("Repository cloned; uploading worker")
-        remote = (ROOT / "run" / "worker.sh").read_text()
-        worker = (ROOT / "run" / "execute_notebook.py").read_text()
+        remote = (Path(__file__).resolve().parent / "worker.sh").read_text()
+        worker = (Path(__file__).resolve().parent / "execute_notebook.py").read_text()
         setup = f"cd {REMOTE_RESEARCH} && mkdir -p run && cat > run/execute_notebook.py"
         subprocess.run([*ssh, setup], input=worker, text=True, check=True, timeout=remaining(deadline))
-        preparation = (ROOT / "run" / "prepare_dataset.py").read_text()
+        preparation = (Path(__file__).resolve().parent / "prepare_dataset.py").read_text()
         setup = f"cd {REMOTE_RESEARCH} && cat > run/prepare_dataset.py"
         subprocess.run([*ssh, setup], input=preparation, text=True, check=True, timeout=remaining(deadline))
         limit = str(args.limit) if args.limit is not None else ""

@@ -8,8 +8,8 @@ export TORCH_HOME=/workspace/cache/torch
 export PIP_CACHE_DIR=/workspace/cache/pip
 mkdir -p "$HF_HOME" "$TORCH_HOME" "$PIP_CACHE_DIR"
 echo "Persistent caches: HF_HOME=$HF_HOME TORCH_HOME=$TORCH_HOME PIP_CACHE_DIR=$PIP_CACHE_DIR"
-echo "Downloading dataset"
-python3.12 run/prepare_dataset.py --dataset-url "${2:-https://files.nom.ua/synthetic.zip}"
+echo "Preparing dataset"
+python3.12 run/prepare_dataset.py --dataset-url "${2:-https://files.nom.ua/synthetic.zip}" --cache-dir /workspace/cache/datasets
 python3.12 -m venv .runpod-venv
 source .runpod-venv/bin/activate
 python -m pip install --upgrade pip

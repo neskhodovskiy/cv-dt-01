@@ -3,24 +3,51 @@ import argparse
 import hashlib
 import json
 import shutil
+import tempfile
 import time
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit, unquote
 from urllib.request import urlopen
 from zipfile import ZipFile
 
 DEFAULT_URL = "https://files.nom.ua/synthetic.zip"
 
 
-def prepare(url):
-    archive = Path("dataset.zip")
+def prepare(url, cache_dir=None):
+    cached = None
+    if cache_dir is not None:
+        filename = unquote(urlsplit(url).path.rsplit("/", 1)[-1])
+        if not filename.lower().endswith(".zip") or "/" in filename or "\\" in filename:
+            raise ValueError("Dataset URL must end in a ZIP filename")
+        cache_dir = Path(cache_dir)
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cached = cache_dir / filename
+    cache_hit = cached is not None and cached.is_file()
+    with tempfile.TemporaryDirectory(dir=cache_dir) as temporary:
+        archive = cached if cache_hit else Path(temporary) / "dataset.zip"
+        prepare_archive(url, archive, cache_hit)
+        # Publish only after successful extraction; incomplete downloads stay private.
+        if cached is not None and not cache_hit:
+            archive.replace(cached)
+
+
+def prepare_archive(url, archive, cache_hit):
     root = Path("dataset")
     start = time.perf_counter()
     digest = hashlib.sha256()
-    with urlopen(url, timeout=120) as response, archive.open("wb") as output:
-        while chunk := response.read(1024 * 1024):
-            output.write(chunk)
-            digest.update(chunk)
-    download_s = time.perf_counter() - start
+    if cache_hit:
+        print(f"Using cached dataset: {archive}", flush=True)
+        with archive.open("rb") as source:
+            while chunk := source.read(1024 * 1024):
+                digest.update(chunk)
+        download_s = 0.0
+    else:
+        print(f"Downloading dataset: {url}", flush=True)
+        with urlopen(url, timeout=120) as response, archive.open("wb") as output:
+            while chunk := response.read(1024 * 1024):
+                output.write(chunk)
+                digest.update(chunk)
+        download_s = time.perf_counter() - start
     archive_bytes = archive.stat().st_size
     start = time.perf_counter()
     root.mkdir(exist_ok=True)
@@ -51,15 +78,17 @@ def prepare(url):
         "url": url,
         "archive_bytes": archive_bytes,
         "archive_sha256": digest.hexdigest(),
+        "cache_hit": cache_hit,
         "download_s": download_s,
         "extract_s": extract_s,
     }
     (root / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    archive.unlink()
     print(f"Dataset prepared: {len(members)} PNG files")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-url", default=DEFAULT_URL)
-    prepare(parser.parse_args().dataset_url)
+    parser.add_argument("--cache-dir", type=Path, help="Reuse ZIP archives by URL filename")
+    args = parser.parse_args()
+    prepare(args.dataset_url, args.cache_dir)

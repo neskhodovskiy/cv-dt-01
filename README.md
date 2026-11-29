@@ -10,9 +10,9 @@ cd cv-dt-01
 ## 2. Підготовка датасету
 
 ```sh
-python3.11 run/prepare_dataset.py
+python3.11 runpod/prepare_dataset.py
 # Або інша адреса:
-python3.11 run/prepare_dataset.py --dataset-url https://example.com/dataset.zip
+python3.11 runpod/prepare_dataset.py --dataset-url https://example.com/dataset.zip
 ```
 
 Зображення зберігаються в `dataset/queries/` та `dataset/candidates/` і не додаються до Git. Архів містить 500 запитів і 5000 кандидатів.
@@ -41,5 +41,5 @@ Top-1, Top-3, Top-5 і MRR обчислюються як математичні 
 Альтернативну адресу можна вказати параметром:
 
 ```sh
-python3 run/runpod_research.py --dataset-url https://example.com/dataset.zip
+python3 runpod/runpod_research.py --dataset-url https://example.com/dataset.zip
 ```

@@ -4,11 +4,11 @@
 
 ```sh
 export RUNPOD_API_KEY='your-key'
-python3 run/runpod_research.py --dry-run
-python3 run/runpod_research.py --branch develop
+python3 runpod/runpod_research.py --dry-run
+python3 runpod/runpod_research.py --branch develop
 ```
 
-У `runpodctl 3.1.1` серверний параметр `--terminate-after` відсутній. Якщо ви готові покладатися на локальний таймер і `finally`, запускайте `python3 run/runpod_research.py --allow-local-expiry`. Не вимикайте компʼютер і не зупиняйте процес через SIGKILL; за потреби перевірте видалення ноди в консолі RunPod. Без цього параметра скрипт зупиниться до створення платної ноди. Якщо CLI підтримує серверний таймер, він використовується автоматично.
+У `runpodctl 3.1.1` серверний параметр `--terminate-after` відсутній. Якщо ви готові покладатися на локальний таймер і `finally`, запускайте `python3 runpod/runpod_research.py --allow-local-expiry`. Не вимикайте компʼютер і не зупиняйте процес через SIGKILL; за потреби перевірте видалення ноди в консолі RunPod. Без цього параметра скрипт зупиниться до створення платної ноди. Якщо CLI підтримує серверний таймер, він використовується автоматично.
 
 `--limit 5` — короткий пробний запуск; без параметра використовується LIMIT з ноутбука. `--wait-minutes 60` обмежує безкоштовне очікування доступної GPU; за замовчуванням очікування необмежене.
 
@@ -17,7 +17,7 @@ python3 run/runpod_research.py --branch develop
 Адреса, розмір, SHA-256 архіву, кількість зображень і час підготовки датасету записуються до результатів дослідження.
 
 ```sh
-python3 run/runpod_research.py --dataset-url https://example.com/dataset.zip
+python3 runpod/runpod_research.py --dataset-url https://example.com/dataset.zip
 ```
 
 ## Постійний кеш моделей, пакетів і датасетів
@@ -30,4 +30,4 @@ python3 run/runpod_research.py --dataset-url https://example.com/dataset.zip
 
 Скрипт вибирає один доступний GPU (16+ GB VRAM) за приблизним пріоритетом продуктивності, з ціною до $0.50/год. Максимальний час оренди 100 хвилин, а не 120: це залишає запас із бюджету $1 на диск і завершення. RunPod встановлює автоматичне видалення Pod, а локальний скрипт також видаляє його в `finally`. Абсолютний ліміт рахунку $1 не гарантується API: ціни, затримки видалення й storage billing контролює провайдер. Якщо створення повертає невизначений результат, повторно Pod не створюється. Перевірте консоль RunPod, якщо скрипт повідомив про невдале видалення.
 
-Результати завантажуються в `run/artifacts/cv-research-…/` перед видаленням Pod: JSON, HTML, виконаний ноутбук та лог.
+Результати завантажуються в `runs/cv-research-…/` перед видаленням Pod: JSON, HTML, виконаний ноутбук та лог.

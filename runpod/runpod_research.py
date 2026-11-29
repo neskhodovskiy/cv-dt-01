@@ -243,7 +243,7 @@ def main():
     if not args.repo.startswith("https://github.com/") or "@" in args.repo:
         parser.error("Use a GitHub HTTPS clone URL without embedded credentials")
     name = "cv-research-" + uuid.uuid4().hex[:12]
-    output = ROOT / "run" / "artifacts" / name
+    output = ROOT / "runs" / name
     deadline_wait = time.monotonic() + args.wait_minutes * 60 if args.wait_minutes else float("inf")
     pod_id = None
     volume = None
@@ -323,10 +323,10 @@ def main():
         LOG.info("Repository cloned; uploading worker")
         remote = (Path(__file__).resolve().parent / "worker.sh").read_text()
         worker = (Path(__file__).resolve().parent / "execute_notebook.py").read_text()
-        setup = f"cd {REMOTE_RESEARCH} && mkdir -p run && cat > run/execute_notebook.py"
+        setup = f"cd {REMOTE_RESEARCH} && mkdir -p runpod && cat > runpod/execute_notebook.py"
         subprocess.run([*ssh, setup], input=worker, text=True, check=True, timeout=remaining(deadline))
         preparation = (Path(__file__).resolve().parent / "prepare_dataset.py").read_text()
-        setup = f"cd {REMOTE_RESEARCH} && cat > run/prepare_dataset.py"
+        setup = f"cd {REMOTE_RESEARCH} && cat > runpod/prepare_dataset.py"
         subprocess.run([*ssh, setup], input=preparation, text=True, check=True, timeout=remaining(deadline))
         limit = str(args.limit) if args.limit is not None else ""
         command = f"cd {REMOTE_RESEARCH} && " + shlex.join(["bash", "-s", "--", limit, args.dataset_url])

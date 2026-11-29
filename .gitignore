@@ -4,6 +4,6 @@
 preparation
 results.json
 data
-runpod/artifacts/
+/runs/
 /dataset/
 /dataset.zip

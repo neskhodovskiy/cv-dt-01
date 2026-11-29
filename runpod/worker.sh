@@ -9,11 +9,11 @@ export PIP_CACHE_DIR=/workspace/cache/pip
 mkdir -p "$HF_HOME" "$TORCH_HOME" "$PIP_CACHE_DIR"
 echo "Persistent caches: HF_HOME=$HF_HOME TORCH_HOME=$TORCH_HOME PIP_CACHE_DIR=$PIP_CACHE_DIR"
 echo "Preparing dataset"
-python3.12 run/prepare_dataset.py --dataset-url "${2:-https://files.nom.ua/synthetic.zip}" --cache-dir /workspace/cache/datasets
+python3.12 runpod/prepare_dataset.py --dataset-url "${2:-https://files.nom.ua/synthetic.zip}" --cache-dir /workspace/cache/datasets
 python3.12 -m venv .runpod-venv
 source .runpod-venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements-runpod.txt nbclient==0.10.2 nbformat==5.10.4
 python -m pip check
 python -m ipykernel install --sys-prefix --name research
-python -u run/execute_notebook.py "${1:-}"
+python -u runpod/execute_notebook.py "${1:-}"

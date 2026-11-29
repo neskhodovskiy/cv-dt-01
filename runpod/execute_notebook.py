@@ -15,6 +15,12 @@ for cell in notebook.cells:
         cell.source = re.sub(r'^DEVICE\s*=.*$', 'DEVICE = "cuda"', cell.source, flags=re.M)
         if len(sys.argv) > 1 and sys.argv[1]:
             cell.source = re.sub(r'^LIMIT\s*=.*$', f'LIMIT = {int(sys.argv[1])}', cell.source, flags=re.M)
+        if len(sys.argv) > 2 and sys.argv[2]:
+            cell.source, count = re.subn(r'^SEGFORMER_MODEL\s*=.*$',
+                                         lambda _: f'SEGFORMER_MODEL = {sys.argv[2]!r}',
+                                         cell.source, flags=re.M)
+            if count != 1:
+                raise RuntimeError("Expected exactly one SEGFORMER_MODEL configuration")
         break
 else:
     raise RuntimeError("Notebook DEVICE configuration not found")

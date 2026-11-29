@@ -218,6 +218,7 @@ def main():
     parser.add_argument("--repo", default="https://github.com/neskhodovskiy/cv-dt-01.git")
     parser.add_argument("--branch", default="develop")
     parser.add_argument("--limit", type=int, default=None, help="Override LIMIT in the notebook")
+    parser.add_argument("--segformer-model", default=None, help="Override SEGFORMER_MODEL in the notebook")
     parser.add_argument("--dataset-url", default="https://files.nom.ua/synthetic.zip",
                         help="Dataset ZIP URL (default: %(default)s)")
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
@@ -329,7 +330,7 @@ def main():
         setup = f"cd {REMOTE_RESEARCH} && cat > runpod/prepare_dataset.py"
         subprocess.run([*ssh, setup], input=preparation, text=True, check=True, timeout=remaining(deadline))
         limit = str(args.limit) if args.limit is not None else ""
-        command = f"cd {REMOTE_RESEARCH} && " + shlex.join(["bash", "-s", "--", limit, args.dataset_url])
+        command = f"cd {REMOTE_RESEARCH} && " + shlex.join(["bash", "-s", "--", limit, args.dataset_url, args.segformer_model or ""])
         try:
             LOG.info("Starting dependency installation and notebook execution")
             subprocess.run([*ssh, command], input=remote, text=True, check=True,

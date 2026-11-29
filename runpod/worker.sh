@@ -16,4 +16,4 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-runpod.txt nbclient==0.10.2 nbformat==5.10.4
 python -m pip check
 python -m ipykernel install --sys-prefix --name research
-python -u runpod/execute_notebook.py "${1:-}"
+python -u runpod/execute_notebook.py "${1:-}" "${3:-}"

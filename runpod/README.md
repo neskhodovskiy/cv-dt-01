@@ -12,6 +12,12 @@ python3 runpod/runpod_research.py --branch develop
 
 `--limit 5` — короткий пробний запуск; без параметра використовується LIMIT з ноутбука. `--wait-minutes 60` обмежує безкоштовне очікування доступної GPU; за замовчуванням очікування необмежене.
 
+`--segformer-model` перевизначає `SEGFORMER_MODEL` у ноутбуці для поточного запуску. Без параметра використовується модель, задана в ноутбуці.
+
+```sh
+python3 runpod/runpod_research.py --limit 5 --segformer-model nvidia/segformer-b1-finetuned-ade-512-512
+```
+
 `--dataset-url` задає адресу ZIP-архіву з папками `queries` та `candidates`. За замовчуванням використовується `https://files.nom.ua/synthetic.zip`.
 
 Адреса, розмір, SHA-256 архіву, кількість зображень і час підготовки датасету записуються до результатів дослідження.

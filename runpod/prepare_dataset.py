@@ -17,7 +17,7 @@ def prepare(url, cache_dir=None):
     cached = None
     if cache_dir is not None:
         filename = unquote(urlsplit(url).path.rsplit("/", 1)[-1])
-        if not filename.lower().endswith(".zip") or "/" in filename or "\\" in filename:
+        if "/" in filename or "\\" in filename:
             raise ValueError("Dataset URL must end in a ZIP filename")
         cache_dir = Path(cache_dir)
         cache_dir.mkdir(parents=True, exist_ok=True)

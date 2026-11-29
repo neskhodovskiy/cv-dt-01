@@ -230,8 +230,8 @@ def main():
     args = parser.parse_args()
     if not os.environ.get("RUNPOD_API_KEY"):
         parser.error("Set RUNPOD_API_KEY in the environment")
-    if args.limit is not None and not 1 <= args.limit <= 100:
-        parser.error("--limit must be between 1 and 100")
+    if args.limit is not None and not 1 <= args.limit:
+        parser.error("--limit must be a positive number")
     if not 10 <= args.volume_size <= 4096:
         parser.error("--volume-size must be between 10 and 4096 GB")
     if not 10 <= args.ssh_timeout <= MAX_SECONDS - 120:

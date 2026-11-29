@@ -14,6 +14,18 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e3eaf0}th{backg
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:20px}
 .chart{border:1px solid #dde5ed;border-radius:9px;padding:16px}.barrow{display:grid;grid-template-columns:minmax(100px,1.3fr) 1fr 80px;gap:10px;align-items:center;margin:10px 0;font-size:12px}
 .track{background:#e8eef4;border-radius:4px;height:14px;overflow:hidden}.bar{background:#367eae;height:100%;border-radius:4px}.barrow strong{text-align:right}
+.overlap-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.overlap-legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:13px}
+.overlap-legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:13px;height:13px;border-radius:3px;display:inline-block}
+.match-only{background:#367eae;color:white}.both-hit{background:#7656a6;color:white}.seg-only{background:#16836c;color:white}.both-miss{background:#e8eef4;color:#526578}
+.overlap-row{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.overlap-row>span{flex:0 0 48px;font-weight:600}
+.overlap-track{display:flex;flex:1;height:30px;overflow:hidden;border-radius:5px;background:#e8eef4;min-width:0}
+.overlap-segment{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;font-weight:600;white-space:nowrap}
+.small-counts{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
+.small-counts span{padding:2px 5px;border-radius:3px;white-space:nowrap}
+.overlap-chart-body{min-width:500px}
 summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-align:center;padding:16px}
 </style>
 </head>
@@ -22,17 +34,25 @@ summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-a
 {% set times = ['mean_ms', 'median_ms', 'p95_ms', 'total_s', 'pairs'] %}
 {% macro fmt(value) %}{% if value is none %}—{% elif value is float %}{{ '%.3f'|format(value) }}{% else %}{{ value }}{% endif %}{% endmacro %}
 {% macro head(labels) %}<thead><tr>{% for label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>{% endmacro %}
-{% macro bar(name, value, maximum, unit='') %}
-<div class="barrow"><span>{{ name }}</span><div class="track"><div class="bar" style="width:{{ '%.2f'|format(100 * value / maximum if maximum else 0) }}%"></div></div><strong>{{ '%.2f'|format(value) }}{{ unit }}</strong></div>
+{% macro bar(name, value, maximum, unit='', integer=false) %}
+<div class="barrow"><span>{{ name }}</span><div class="track"><div class="bar" style="width:{{ '%.2f'|format(100 * value / maximum if maximum else 0) }}%"></div></div><strong>{{ value if integer else '%.2f'|format(value) }}{{ unit }}</strong></div>
 {% endmacro %}
-{% macro method_section(title, methods, note='') %}
+{% macro overlap_bar(k, item) %}
+{% set parts = [('match-only','Лише матчер',item.matcher_only_at_same_k),('both-hit','Обидва влучили',item.both_hit_at_same_k),('seg-only','Лише сегментація',item.recovered_at_same_k),('both-miss','Обидва пропустили',item.both_miss_at_same_k)] %}
+{% set total = parts|map(attribute=2)|sum %}
+<div class="overlap-row"><span>{{ k }}</span><div class="overlap-track" role="img" aria-label="{{ k }}: {% for cls,label,count in parts %}{{ label }} — {{ count }}{% if not loop.last %}; {% endif %}{% endfor %}">
+{% for cls,label,count in parts %}<div class="overlap-segment {{ cls }}" data-count="{{ count }}" style="flex:{{ count }} 1 0" title="{{ label }}: {{ count }} ({{ '%.2f'|format(100 * count / total if total else 0) }}%)">{% if total and count / total >= 0.06 %}{{ count }}{% endif %}</div>{% endfor %}
+</div>{% if parts|selectattr(2,'lt',total * 0.06)|list %}<div class="small-counts">{% for cls,label,count in parts %}{% if count < total * 0.06 %}<span class="{{ cls }}" title="{{ label }}">{{ count }}</span>{% endif %}{% endfor %}</div>{% endif %}</div>
+{% endmacro %}
+{% macro method_section(title, methods, note='', baseline=none) %}
 {% if methods %}<section><h2>{{ title }}</h2>{% if note %}<p>{{ note }}</p>{% endif %}
 <div class="scroll"><table>{{ head(['Метод'] + metrics + ['Сер. мс','Медіана мс','P95 мс','Усього с','Пар']) }}<tbody>
 {% for name, item in methods.items() %}<tr><td>{{ name }}</td>{% for m in metrics %}<td>{{ fmt(item.metrics[m]) }}</td>{% endfor %}{% for t in times %}<td>{{ fmt(item.timing[t]) }}</td>{% endfor %}</tr>{% endfor %}
 </tbody></table></div><div class="grid">
-{% for m in metrics %}<div class="chart"><h3>{{ m }}</h3>{% for name,item in methods.items() %}{{ bar(name,item.metrics[m],1) }}{% endfor %}</div>{% endfor %}
+{% for m in metrics %}<div class="chart"><h3>{{ m }}</h3>{% if baseline %}{{ bar('без MAGSAC',baseline.metrics[m],1) }}{% endif %}{% for name,item in methods.items() %}{{ bar(name,item.metrics[m],1) }}{% endfor %}</div>{% endfor %}
 {% set maximum = methods.values()|map(attribute='timing.mean_ms')|max %}
-<div class="chart"><h3>Середній час на пару</h3>{% for name,item in methods.items() %}{{ bar(name,item.timing.mean_ms,maximum,' мс') }}{% endfor %}</div>
+{% if baseline %}{% set maximum = [maximum,baseline.timing.mean_ms]|max %}{% endif %}
+<div class="chart"><h3>Середній час на пару</h3>{% if baseline %}{{ bar('без MAGSAC',baseline.timing.mean_ms,maximum,' мс') }}{% endif %}{% for name,item in methods.items() %}{{ bar(name,item.timing.mean_ms,maximum,' мс') }}{% endfor %}</div>
 </div></section>{% endif %}
 {% endmacro %}
 {% set cfg = data.config %}
@@ -57,14 +77,16 @@ summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-a
 {% endfor %}</tbody></table></div>
 <p>Час етапів включає завантаження моделей, прогрів та службові операції; час методів нижче вимірює обробку пар. Час ноутбука може включати паузи між комірками, але не підготовку датасету чи генерацію HTML.</p></section>{% endif %}
 {{ method_section('1. Базова оцінка LightGlue', data.get('stage1',{})) }}
-{{ method_section('2. Геометрична перевірка MAGSAC', data.get('stage2',{})) }}
+{{ method_section('2. Геометрична перевірка MAGSAC', data.get('stage2',{}), baseline=data.get('stage1',{}).get('LightGlue')) }}
 {{ method_section('3. SegFormer та RAG', data.get('stage3',{}), 'Час чистого SegFormer вимірюється без RAG; час SegFormer + RAG додатково включає побудову та порівняння графів.') }}
-{% if data.get('stage4') %}<section><h2>4. Взаємодоповнюваність</h2><p>Відновлення пропусків матчера за Top-5 сегментації; — означає відсутність пропусків.</p>
+{% if data.get('stage4') %}<section><h2>4. Взаємодоповнюваність</h2><p>Для нічиїх використано один відтворюваний ранг на метод і запит. У дужках — частка від усіх запитів; у колонці «Частка» — відсоток від пропусків матчера (— якщо пропусків немає).</p>
 <div class="scroll"><table>{{ head(['Матчер','Сегментація','K','Пропуски','Відновлено Top-5','Частка','Відновлено при K','Обидва пропустили','Об’єднана повнота']) }}<tbody>
 {% for matcher,variants in data.stage4.items() %}{% for seg,report in variants.items() %}{% for k,item in report.items() %}
-<tr><td>{{ matcher }}</td><td>{{ seg }}</td><td>{{ k }}</td>{% for field in ['matcher_misses','recovered_by_segmentation_top5','recovery_rate','recovered_at_same_k','both_miss_at_same_k','union_recall_same_k'] %}<td>{{ fmt(item[field]) }}</td>{% endfor %}</tr>
-{% endfor %}{% endfor %}{% endfor %}</tbody></table></div><div class="grid">
-{% for matcher,variants in data.stage4.items() %}{% for seg,report in variants.items() %}<div class="chart"><h3>{{ matcher }} / {{ seg }}: відновлені пропуски</h3>{% for k,item in report.items() %}{{ bar(k,item.recovered_by_segmentation_top5,cfg.queries) }}{% endfor %}</div>{% endfor %}{% endfor %}
+<tr><td>{{ matcher }}</td><td>{{ seg }}</td><td>{{ k }}</td>{% for field in ['matcher_misses','recovered_by_segmentation_top5','recovery_rate','recovered_at_same_k','both_miss_at_same_k','union_recall_same_k'] %}<td>{% if item[field] is none %}—{% elif field in ['recovery_rate','union_recall_same_k'] %}{{ '%.2f'|format(100 * item[field]) }}%{% else %}{{ item[field] }} ({{ '%.2f'|format(100 * item[field] / cfg.queries) }}%){% endif %}</td>{% endfor %}</tr>
+{% endfor %}{% endfor %}{% endfor %}</tbody></table></div>
+<div class="overlap-legend"><span><i class="swatch match-only"></i>Лише матчер</span><span><i class="swatch both-hit"></i>Обидва влучили</span><span><i class="swatch seg-only"></i>Лише сегментація</span><span><i class="swatch both-miss"></i>Обидва пропустили</span></div>
+<div class="overlap-grid">
+{% for matcher,variants in data.stage4.items() %}{% for seg,report in variants.items() %}<div class="chart"><h3>{{ matcher }} / {{ seg }}: влучання при однаковому K</h3><div class="scroll"><div class="overlap-chart-body">{% for k,item in report.items() %}{{ overlap_bar(k,item) }}{% endfor %}</div></div></div>{% endfor %}{% endfor %}
 </div></section>{% endif %}
 {% set stage5 = data.get('stage5',{}) %}
 {{ method_section('5. Сегментація проти матчера',stage5.get('methods',{}),'Незалежне початкове ранжування без MAGSAC, RAG та об’єднання балів.') }}

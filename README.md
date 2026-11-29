@@ -50,13 +50,13 @@ python3 runpod/runpod_research.py --dataset-url https://example.com/dataset.zip
 
 Після SegFormer і SegFormer + RAG ноутбук оцінює SAM3 (`facebook/sam3`) та SAM3 + RAG за тими самими групами кандидатів, метриками й протоколом вимірювання часу. SAM3 використовує однаковий для всіх зображень словник `SAM3_CLASSES` (назва класу → текстова підказка). За замовчуванням це `text`, `logo`, `illustration`, `geometric shape`. Поріг впевненості 0.5 та поріг маски 0.5. Перекриття масок вирішується за впевненістю, решта пікселів належать фону.
 
-Словник та вагу сегментації `ALPHA` можна перевизначити для RunPod:
+Словник SAM3 можна перевизначити для RunPod:
 
 ```sh
-python3 runpod/runpod_research.py --alpha 0.7 --sam3-classes '{"text":"printed text","logo":"brand logo","shape":"geometric shape"}'
+python3 runpod/runpod_research.py --sam3-classes '{"text":"printed text","logo":"brand logo","shape":"geometric shape"}'
 ```
 
-Без цих аргументів використовуються значення з ноутбука. Фактичний словник та ALPHA зберігаються у JSON і HTML-звіті.
+Без аргументу використовується словник із ноутбука. У комірці 3.3 для кожного з чотирьох варіантів сегментації порівнюються об'єднані рангові бали LightGlue + MAGSAC із вагами `ALPHA_VALUES = (0.25, 0.5, 0.75)` без повторного запуску моделей. Ваги та результати всіх 12 комбінацій зберігаються у JSON і HTML-звіті. Параметра `--alpha` більше немає.
 
 Для повного дослідження рекомендовано RunPod CUDA з PyTorch 2.8 і Transformers 5.6.1. Потрібно отримати доступ до [ваг SAM3](https://huggingface.co/facebook/sam3) та створити [токен Hugging Face](https://huggingface.co/settings/tokens) з правом читання. Перед запуском Jupyter або `runpod_research.py` задайте `HF_TOKEN` у середовищі запуску:
 

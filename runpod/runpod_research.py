@@ -213,16 +213,6 @@ def terminate(pod_id):
     raise RuntimeError(f"Could not confirm termination of {pod_id}; terminate it in the RunPod console immediately.")
 
 
-def parse_alpha(value):
-    try:
-        alpha = float(value)
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError("ALPHA must be a number between 0 and 1") from exc
-    if not 0 <= alpha <= 1:
-        raise argparse.ArgumentTypeError("ALPHA must be between 0 and 1")
-    return alpha
-
-
 def parse_sam3_classes(value):
     def unique_object(pairs):
         result = {}
@@ -252,8 +242,6 @@ def main():
     parser.add_argument("--segformer-model", default=None, help="Override SEGFORMER_MODEL in the notebook")
     parser.add_argument("--sam3-classes", type=parse_sam3_classes, default=None,
                         help='Override SAM3_CLASSES with a JSON object, e.g. {"text":"printed text","logo":"brand logo"}')
-    parser.add_argument("--alpha", type=parse_alpha, default=None,
-                        help="Override ALPHA (segmentation weight, between 0 and 1)")
     parser.add_argument("--dataset-url", default="https://files.nom.ua/synthetic.zip",
                         help="Dataset ZIP URL (default: %(default)s)")
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
@@ -370,9 +358,8 @@ def main():
         subprocess.run([*ssh, setup], input=preparation, text=True, check=True, timeout=remaining(deadline))
         limit = str(args.limit) if args.limit is not None else ""
         sam3_classes = json.dumps(args.sam3_classes, ensure_ascii=False) if args.sam3_classes is not None else ""
-        alpha = str(args.alpha) if args.alpha is not None else ""
         command = f"cd {REMOTE_RESEARCH} && " + shlex.join([
-            "bash", "-s", "--", limit, args.dataset_url, args.segformer_model or "", sam3_classes, alpha,
+            "bash", "-s", "--", limit, args.dataset_url, args.segformer_model or "", sam3_classes,
         ])
         # Read the token from SSH stdin before passing the remaining script to bash.
         # An empty token preserves the existing HF_HOME authentication fallback.

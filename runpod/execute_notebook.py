@@ -28,14 +28,6 @@ for cell in notebook.cells:
                                          lambda _: f"SAM3_CLASSES = {classes!r}", cell.source, flags=re.M)
             if count != 1:
                 raise RuntimeError("Expected exactly one SAM3_CLASSES configuration")
-        if len(sys.argv) > 4 and sys.argv[4]:
-            alpha = float(sys.argv[4])
-            if not 0 <= alpha <= 1:
-                raise ValueError("ALPHA must be between 0 and 1")
-            cell.source, count = re.subn(r'^ALPHA\s*=.*$',
-                                         lambda _: f"ALPHA = {alpha!r}", cell.source, flags=re.M)
-            if count != 1:
-                raise RuntimeError("Expected exactly one ALPHA configuration")
         break
 else:
     raise RuntimeError("Notebook DEVICE configuration not found")

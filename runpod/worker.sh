@@ -23,4 +23,4 @@ if [[ -n "$hf_token_for_notebook" ]]; then
     export HF_TOKEN="$hf_token_for_notebook"
 fi
 unset hf_token_for_notebook
-python -u runpod/execute_notebook.py "${1:-}" "${3:-}" "${4:-}" "${5:-}"
+python -u runpod/execute_notebook.py "${1:-}" "${3:-}" "${4:-}"

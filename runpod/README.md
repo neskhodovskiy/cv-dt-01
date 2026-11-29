@@ -29,14 +29,14 @@ python3 runpod/runpod_research.py --limit 5 --segformer-model nvidia/segformer-b
 
 `--sam3-classes` задає словник класів SAM3 у форматі JSON-об'єкта «назва класу → текстова підказка». Порядок записів визначає числові ID класів, починаючи з 1; ID 0 — автоматичний фон. Без параметра використовується `SAM3_CLASSES` із ноутбука.
 
-`--alpha` перевизначає вагу сегментації в об'єднаному ранговому балі (від 0 до 1 включно): 0 — лише матчер з геометричною перевіркою, 1 — лише сегментація. Без параметра використовується `ALPHA` із ноутбука (0.5).
+Ваги сегментації задаються в ноутбуці: `ALPHA_VALUES = (0.25, 0.5, 0.75)`. Комірка 3.3 порівнює всі три ваги для чотирьох варіантів сегментації без повторного запуску моделей. Аргумент `--alpha` більше не використовується.
 
 ```sh
-python3 runpod/runpod_research.py --limit 5 --alpha 0.7 \
+python3 runpod/runpod_research.py --limit 5 \
   --sam3-classes '{"text":"printed text","logo":"brand logo","illustration":"illustration","shape":"geometric shape"}'
 ```
 
-Обидва фактичні значення записуються в конфігурацію `results.json` і відображаються у `results_report.html`, де словник представлено окремою таблицею.
+Словник, усі значення α та результати порівняння записуються до `results.json` і відображаються у `results_report.html`.
 
 `--dataset-url` задає адресу ZIP-архіву з папками `queries` та `candidates`. За замовчуванням використовується `https://files.nom.ua/synthetic.zip`.
 

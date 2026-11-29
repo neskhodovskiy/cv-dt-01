@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Keep authentication scoped to the notebook and its kernel, not dependency or dataset setup.
+hf_token_for_notebook="${HF_TOKEN:-}"
+unset HF_TOKEN
 exec > >(tee run.log) 2>&1
 # Network volume persists independently of the Pod. Fail rather than cache on ephemeral disk.
 mountpoint -q /workspace
@@ -16,4 +19,8 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-runpod.txt nbclient==0.10.2 nbformat==5.10.4
 python -m pip check
 python -m ipykernel install --sys-prefix --name research
-python -u runpod/execute_notebook.py "${1:-}" "${3:-}"
+if [[ -n "$hf_token_for_notebook" ]]; then
+    export HF_TOKEN="$hf_token_for_notebook"
+fi
+unset hf_token_for_notebook
+python -u runpod/execute_notebook.py "${1:-}" "${3:-}" "${4:-}" "${5:-}"

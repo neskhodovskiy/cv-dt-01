@@ -8,6 +8,15 @@ python3 runpod/runpod_research.py --dry-run
 python3 runpod/runpod_research.py --branch develop
 ```
 
+Для SAM3 спочатку отримайте доступ до [facebook/sam3](https://huggingface.co/facebook/sam3) і створіть [токен Hugging Face](https://huggingface.co/settings/tokens) з правом читання. Перед запуском задайте змінну середовища `HF_TOKEN` у локальному терміналі (або в конфігурації запуску IDE):
+
+```sh
+export HF_TOKEN='hf_your_read_token'
+python3 runpod/runpod_research.py --limit 5
+```
+
+Токен передається через SSH stdin і стає змінною середовища процесу ноутбука. Він не записується до аргументів командного рядка, ноутбука, звітів чи постійного кешу. Якщо `HF_TOKEN` не задано, Hugging Face використовує збережену авторизацію в `HF_HOME=/workspace/cache/huggingface`. Для `--dry-run` токен не потрібен.
+
 У `runpodctl 3.1.1` серверний параметр `--terminate-after` відсутній. Якщо ви готові покладатися на локальний таймер і `finally`, запускайте `python3 runpod/runpod_research.py --allow-local-expiry`. Не вимикайте компʼютер і не зупиняйте процес через SIGKILL; за потреби перевірте видалення ноди в консолі RunPod. Без цього параметра скрипт зупиниться до створення платної ноди. Якщо CLI підтримує серверний таймер, він використовується автоматично.
 
 `--limit 5` — короткий пробний запуск; без параметра використовується LIMIT з ноутбука. `--wait-minutes 60` обмежує безкоштовне очікування доступної GPU; за замовчуванням очікування необмежене.
@@ -17,6 +26,17 @@ python3 runpod/runpod_research.py --branch develop
 ```sh
 python3 runpod/runpod_research.py --limit 5 --segformer-model nvidia/segformer-b1-finetuned-ade-512-512
 ```
+
+`--sam3-classes` задає словник класів SAM3 у форматі JSON-об'єкта «назва класу → текстова підказка». Порядок записів визначає числові ID класів, починаючи з 1; ID 0 — автоматичний фон. Без параметра використовується `SAM3_CLASSES` із ноутбука.
+
+`--alpha` перевизначає вагу сегментації в об'єднаному ранговому балі (від 0 до 1 включно): 0 — лише матчер з геометричною перевіркою, 1 — лише сегментація. Без параметра використовується `ALPHA` із ноутбука (0.5).
+
+```sh
+python3 runpod/runpod_research.py --limit 5 --alpha 0.7 \
+  --sam3-classes '{"text":"printed text","logo":"brand logo","illustration":"illustration","shape":"geometric shape"}'
+```
+
+Обидва фактичні значення записуються в конфігурацію `results.json` і відображаються у `results_report.html`, де словник представлено окремою таблицею.
 
 `--dataset-url` задає адресу ZIP-архіву з папками `queries` та `candidates`. За замовчуванням використовується `https://files.nom.ua/synthetic.zip`.
 

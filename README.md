@@ -21,16 +21,16 @@ python3.11 runpod/prepare_dataset.py --dataset-url https://example.com/dataset.z
 
 ## 3. Запуск ноутбука
 
-Приклад для Intel Mac (Python 3.11):
+Приклад для Apple Silicon (Python 3.11; для повного експерименту рекомендовано CUDA):
 
 ```sh
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-intel-mac.txt jupyter
+pip install -r requirements-apple-silicon.txt jupyter
 jupyter notebook image_matching_research.ipynb
 ```
 
-Для Apple Silicon або Windows використовуйте відповідно `requirements-apple-silicon.txt` або `requirements-windows.txt` (у Windows активація: `.venv\Scripts\activate`). Запустіть усі комірки послідовно. За замовчуванням оцінюються перші 100 запитів; для швидкої перевірки встановіть `LIMIT = 5`.
+Для Windows використовуйте `requirements-windows.txt` (у Windows активація: `.venv\Scripts\activate`). Запустіть усі комірки послідовно. За замовчуванням оцінюються перші 100 запитів; для швидкої перевірки встановіть `LIMIT = 5`.
 
 Для GPU на RunPod див. [інструкцію](runpod/README.md); датасет завантажується автоматично.
 
@@ -45,3 +45,25 @@ Top-1, Top-3, Top-5 і MRR обчислюються як математичні 
 ```sh
 python3 runpod/runpod_research.py --dataset-url https://example.com/dataset.zip
 ```
+
+## 4. Порівняння алгоритмів сегментації
+
+Після SegFormer і SegFormer + RAG ноутбук оцінює SAM3 (`facebook/sam3`) та SAM3 + RAG за тими самими групами кандидатів, метриками й протоколом вимірювання часу. SAM3 використовує однаковий для всіх зображень словник `SAM3_CLASSES` (назва класу → текстова підказка). За замовчуванням це `text`, `logo`, `illustration`, `geometric shape`. Поріг впевненості 0.5 та поріг маски 0.5. Перекриття масок вирішується за впевненістю, решта пікселів належать фону.
+
+Словник та вагу сегментації `ALPHA` можна перевизначити для RunPod:
+
+```sh
+python3 runpod/runpod_research.py --alpha 0.7 --sam3-classes '{"text":"printed text","logo":"brand logo","shape":"geometric shape"}'
+```
+
+Без цих аргументів використовуються значення з ноутбука. Фактичний словник та ALPHA зберігаються у JSON і HTML-звіті.
+
+Для повного дослідження рекомендовано RunPod CUDA з PyTorch 2.8 і Transformers 5.6.1. Потрібно отримати доступ до [ваг SAM3](https://huggingface.co/facebook/sam3) та створити [токен Hugging Face](https://huggingface.co/settings/tokens) з правом читання. Перед запуском Jupyter або `runpod_research.py` задайте `HF_TOKEN` у середовищі запуску:
+
+```sh
+export HF_TOKEN='hf_your_read_token'
+```
+
+RunPod автоматично передасть токен до віддаленого ядра ноутбука. Без змінної використовується наявна авторизація Hugging Face (`hf auth login`, для RunPod — у постійному кеші). Не записуйте справжній токен у ноутбук чи репозиторій. Профіль Intel Mac з PyTorch 2.2.2 не підтримує SAM3; повний ноутбук на ньому не запуститься.
+
+На етапі 3 вибирається один незалежний метод серед чотирьох варіантів за Top-1, MRR і Top-5 (лексикографічно). На етапах 4–5 тільки цей переможець аналізується разом із LightGlue. Вибір і оцінка на одній вибірці є описовим порівнянням, а не незалежною перевіркою узагальнення.

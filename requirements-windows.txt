@@ -3,3 +3,5 @@
 -r requirements-common.txt
 torch==2.8.0+cpu
 torchvision==0.23.0+cpu
+
+transformers==5.6.1

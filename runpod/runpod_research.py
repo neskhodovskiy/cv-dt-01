@@ -213,12 +213,47 @@ def terminate(pod_id):
     raise RuntimeError(f"Could not confirm termination of {pod_id}; terminate it in the RunPod console immediately.")
 
 
+def parse_alpha(value):
+    try:
+        alpha = float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("ALPHA must be a number between 0 and 1") from exc
+    if not 0 <= alpha <= 1:
+        raise argparse.ArgumentTypeError("ALPHA must be between 0 and 1")
+    return alpha
+
+
+def parse_sam3_classes(value):
+    def unique_object(pairs):
+        result = {}
+        for key, prompt in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate SAM3 class: {key!r}")
+            result[key] = prompt
+        return result
+
+    try:
+        classes = json.loads(value, object_pairs_hook=unique_object)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"Invalid SAM3 class dictionary: {exc}") from exc
+    if not isinstance(classes, dict) or not classes or any(
+        not key.strip() or not isinstance(prompt, str) or not prompt.strip()
+        for key, prompt in classes.items()
+    ):
+        raise argparse.ArgumentTypeError("SAM3 classes must be a non-empty JSON object mapping class names to non-empty text prompts")
+    return classes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default="https://github.com/neskhodovskiy/cv-dt-01.git")
     parser.add_argument("--branch", default="develop")
     parser.add_argument("--limit", type=int, default=None, help="Override LIMIT in the notebook")
     parser.add_argument("--segformer-model", default=None, help="Override SEGFORMER_MODEL in the notebook")
+    parser.add_argument("--sam3-classes", type=parse_sam3_classes, default=None,
+                        help='Override SAM3_CLASSES with a JSON object, e.g. {"text":"printed text","logo":"brand logo"}')
+    parser.add_argument("--alpha", type=parse_alpha, default=None,
+                        help="Override ALPHA (segmentation weight, between 0 and 1)")
     parser.add_argument("--dataset-url", default="https://files.nom.ua/synthetic.zip",
                         help="Dataset ZIP URL (default: %(default)s)")
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
@@ -231,6 +266,10 @@ def main():
     args = parser.parse_args()
     if not os.environ.get("RUNPOD_API_KEY"):
         parser.error("Set RUNPOD_API_KEY in the environment")
+    # Keep the Hugging Face token out of unrelated local subprocess environments.
+    hf_token = os.environ.pop("HF_TOKEN", "")
+    if "\n" in hf_token or "\r" in hf_token:
+        parser.error("HF_TOKEN must be a single line")
     if args.limit is not None and not 1 <= args.limit:
         parser.error("--limit must be a positive number")
     if not 10 <= args.volume_size <= 4096:
@@ -330,10 +369,19 @@ def main():
         setup = f"cd {REMOTE_RESEARCH} && cat > runpod/prepare_dataset.py"
         subprocess.run([*ssh, setup], input=preparation, text=True, check=True, timeout=remaining(deadline))
         limit = str(args.limit) if args.limit is not None else ""
-        command = f"cd {REMOTE_RESEARCH} && " + shlex.join(["bash", "-s", "--", limit, args.dataset_url, args.segformer_model or ""])
+        sam3_classes = json.dumps(args.sam3_classes, ensure_ascii=False) if args.sam3_classes is not None else ""
+        alpha = str(args.alpha) if args.alpha is not None else ""
+        command = f"cd {REMOTE_RESEARCH} && " + shlex.join([
+            "bash", "-s", "--", limit, args.dataset_url, args.segformer_model or "", sam3_classes, alpha,
+        ])
+        # Read the token from SSH stdin before passing the remaining script to bash.
+        # An empty token preserves the existing HF_HOME authentication fallback.
+        command = ('IFS= read -r HF_TOKEN && '
+                   'if [ -n "$HF_TOKEN" ]; then export HF_TOKEN; else unset HF_TOKEN; fi && '
+                   + command)
         try:
             LOG.info("Starting dependency installation and notebook execution")
-            subprocess.run([*ssh, command], input=remote, text=True, check=True,
+            subprocess.run([*ssh, command], input=hf_token + "\n" + remote, text=True, check=True,
                            timeout=max(1, remaining(deadline) - 120))
         finally:
             LOG.info("Retrieving available artifacts before termination")

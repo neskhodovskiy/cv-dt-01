@@ -57,12 +57,19 @@ summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-a
 {% endmacro %}
 {% set cfg = data.config %}
 <header><div class="tag">РЕЗУЛЬТАТИ ДОСЛІДЖЕННЯ</div><h1>Матчинг та семантична сегментація зображень</h1><p>{{ cfg.queries }} запитів · {{ cfg.candidates_per_query }} кандидатів на запит · {{ cfg.device }}</p></header>
+{% if data.get('run_status') == 'partial' %}<section><h2>Проміжний звіт — дослідження не завершено</h2><p>Результати незавершених етапів обчислено лише для оброблених запитів; їх не слід порівнювати з повною вибіркою.</p></section>{% endif %}
+{% if data.get('stage_progress') %}<section><h2>Прогрес сегментації</h2><div class="scroll"><table>{{ head(['Етап','Оброблено запитів','Усього','Відновлено з контрольних точок']) }}<tbody>{% for name,p in data.stage_progress.items() %}<tr><td>{{ name }}</td><td>{{ p.completed }}</td><td>{{ p.total }}</td><td>{{ p.resumed }}</td></tr>{% endfor %}</tbody></table></div><p>Сегментація запиту обчислюється один раз; її час розподіляється між кандидатами групи.</p></section>{% endif %}
 <section><h2>Конфігурація</h2><div class="scroll"><table>{{ head(['Параметр','Значення']) }}<tbody>{% for k,v in cfg.items() if k not in ['versions','sam3_classes'] %}<tr><td>{{ k }}</td><td>{{ v if k == 'alpha' else fmt(v) }}</td></tr>{% endfor %}</tbody></table></div>
 {% if cfg.get('sam3_classes') %}<h3>Словник класів SAM3</h3><div class="scroll"><table>{{ head(['ID класу','Назва класу','Текстова підказка']) }}<tbody>
 <tr><td>0</td><td>Фон</td><td>— (непокриті пікселі)</td></tr>
 {% for name,prompt in cfg.sam3_classes.items() %}<tr><td>{{ loop.index }}</td><td>{{ name }}</td><td>{{ prompt }}</td></tr>{% endfor %}
 </tbody></table></div>{% endif %}
 <h3>Версії пакетів</h3><div class="scroll"><table>{{ head(['Пакет','Версія']) }}<tbody>{% for k,v in cfg.get('versions',{}).items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% if data.get('result_cache') %}<section><h2>Кеш результатів моделей</h2>
+<p>Hit — повторно використано завершений прогін із відповідним ключем; miss — обчислено заново; disabled — кеш не використовувався. Час обробки пар для hit є історичним вимірюванням, а фактична тривалість етапу нижче включає читання кешу та повторну оцінку метрик.</p>
+<div class="scroll"><table>{{ head(['Етап','Статус','Дата вимірювань (UTC)','Ключ кешу','Збережено']) }}<tbody>
+{% for name,item in data.result_cache.items() %}<tr><td>{{ name }}</td><td>{{ item.status }}</td><td>{{ fmt(item.get('created_at_utc')) }}</td><td style="overflow-wrap:anywhere">{{ fmt(item.get('key')) }}</td><td>{% if item.status == 'hit' %}—{% elif item.get('stored') is not none %}{{ 'так' if item.stored else 'ні' }}{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}
 {% if data.get('dataset') %}<section><h2>Датасет</h2>
 <div class="scroll"><table>{{ head(['Параметр','Значення']) }}<tbody>
 {% for key, label in [('url','Адреса архіву'),('archive_bytes','Розмір ZIP, байт'),('archive_sha256','SHA-256 архіву'),('query_dir','Папка запитів'),('candidate_dir','Папка кандидатів'),('available_queries','Доступні запити'),('available_candidates','Доступні кандидати'),('evaluated_queries','Оцінені запити'),('evaluated_pairs','Оцінені пари'),('candidates_per_query','Кандидатів на запит')] %}
@@ -79,7 +86,7 @@ summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-a
 {% for key, label in [('stage1','1. LightGlue'),('stage2','2. MAGSAC'),('stage3','3.1. SegFormer та RAG'),('stage3_sam','3.2. SAM3 та RAG'),('stage3_alpha','3.3. Порівняння α'),('stage4','4. Взаємодоповнюваність'),('stage5','5. Порівняння')] %}
 <tr><td>{{ label }}</td><td>{{ fmt(run.get('stages_s',{}).get(key)) }}</td></tr>
 {% endfor %}</tbody></table></div>
-<p>Час етапів включає завантаження моделей, прогрів та службові операції; час методів нижче вимірює обробку пар. Час ноутбука може включати паузи між комірками, але не підготовку датасету чи генерацію HTML.</p></section>{% endif %}
+<p>Час етапів включає завантаження моделей, прогрів, читання/запис кешу та службові операції; час методів нижче вимірює обробку пар (історичні вимірювання для кешованих етапів). Час ноутбука може включати паузи між комірками, але не підготовку датасету чи генерацію HTML.</p></section>{% endif %}
 {{ method_section('1. Базова оцінка LightGlue', data.get('stage1',{})) }}
 {{ method_section('2. Геометрична перевірка MAGSAC', data.get('stage2',{}), baseline=data.get('stage1',{}).get('LightGlue')) }}
 {{ method_section('3.1. SegFormer та RAG', data.get('stage3',{}), 'Час чистого SegFormer вимірюється без RAG; час SegFormer + RAG додатково включає побудову та порівняння графів.') }}

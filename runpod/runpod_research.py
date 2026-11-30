@@ -246,6 +246,7 @@ def main():
                         help="Dataset ZIP URL (default: %(default)s)")
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
     parser.add_argument("--dry-run", action="store_true", help="List eligible GPUs, never create a Pod")
+    parser.add_argument("--no-result-cache", action="store_true", help="Recompute all model stages without reading or writing the persistent result cache")
     parser.add_argument("--allow-local-expiry", action="store_true", help="Allow CLI without server-side automatic termination; keep this host running")
     parser.add_argument("--ssh-timeout", type=int, default=SSH_STARTUP_SECONDS, help="Maximum seconds to wait for direct SSH (default 180)")
     parser.add_argument("--ssh-key", type=Path, help="Local SSH private key corresponding to the public key registered in RunPod")
@@ -360,26 +361,45 @@ def main():
         sam3_classes = json.dumps(args.sam3_classes, ensure_ascii=False) if args.sam3_classes is not None else ""
         command = f"cd {REMOTE_RESEARCH} && " + shlex.join([
             "bash", "-s", "--", limit, args.dataset_url, args.segformer_model or "", sam3_classes,
+            "1" if args.no_result_cache else "",
         ])
         # Read the token from SSH stdin before passing the remaining script to bash.
         # An empty token preserves the existing HF_HOME authentication fallback.
         command = ('IFS= read -r HF_TOKEN && '
                    'if [ -n "$HF_TOKEN" ]; then export HF_TOKEN; else unset HF_TOKEN; fi && '
                    + command)
+        timed_out = False
         try:
             LOG.info("Starting dependency installation and notebook execution")
             subprocess.run([*ssh, command], input=hf_token + "\n" + remote, text=True, check=True,
                            timeout=max(1, remaining(deadline) - 120))
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            LOG.warning("Rental deadline reached; retaining completed query checkpoints and partial artifacts")
         finally:
             LOG.info("Retrieving available artifacts before termination")
+            # Refresh HTML from the latest atomic JSON snapshot, including unfinished stages.
+            try:
+                subprocess.run([*ssh, f"cd {REMOTE_RESEARCH} && test -s results.json && .runpod-venv/bin/python research_report.py"],
+                               check=True, timeout=min(15, remaining(deadline)))
+            except Exception:
+                LOG.info("Could not refresh partial HTML; retrieving available report")
             # Retrieve any completed or partial output before deleting ephemeral storage.
             for file in ("results.json", "results_report.html", "executed.ipynb", "run.log"):
+                temporary = output / (file + ".part")
                 try:
-                    with (output / file).open("wb") as sink:
+                    with temporary.open("wb") as sink:
                         subprocess.run([*ssh, "cat " + REMOTE_RESEARCH + "/" + file], stdout=sink,
-                                       check=True, timeout=min(30, remaining(deadline)))
+                                       check=True, timeout=min(20, remaining(deadline)))
+                    if temporary.stat().st_size:
+                        temporary.replace(output / file)
                 except Exception:
                     print(f"Could not retrieve {file}", flush=True)
+                finally:
+                    temporary.unlink(missing_ok=True)
+        if timed_out:
+            print(f"Partial results saved in {output}; rerun with the same parameters to resume compatible checkpoints.", flush=True)
+            raise SystemExit(2)
         if not all((output / f).is_file() and (output / f).stat().st_size for f in ("results.json", "results_report.html", "executed.ipynb")):
             raise RuntimeError("Run completed without all required artifacts")
         print(f"Results saved in {output}", flush=True)

@@ -10,7 +10,14 @@ export HF_HOME=/workspace/cache/huggingface
 export TORCH_HOME=/workspace/cache/torch
 export PIP_CACHE_DIR=/workspace/cache/pip
 mkdir -p "$HF_HOME" "$TORCH_HOME" "$PIP_CACHE_DIR"
+if [[ "${5:-}" == "1" ]]; then
+    unset RESEARCH_CACHE_DIR
+else
+    export RESEARCH_CACHE_DIR=/workspace/cache/research-results
+    mkdir -p "$RESEARCH_CACHE_DIR"
+fi
 echo "Persistent caches: HF_HOME=$HF_HOME TORCH_HOME=$TORCH_HOME PIP_CACHE_DIR=$PIP_CACHE_DIR"
+echo "Research result cache: ${RESEARCH_CACHE_DIR:-disabled}"
 echo "Preparing dataset"
 python3.12 runpod/prepare_dataset.py --dataset-url "${2:-https://files.nom.ua/synthetic.zip}" --cache-dir /workspace/cache/datasets
 python3.12 -m venv .runpod-venv

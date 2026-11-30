@@ -32,12 +32,24 @@ for cell in notebook.cells:
 else:
     raise RuntimeError("Notebook DEVICE configuration not found")
 
+def snapshot():
+    temporary = Path("executed.ipynb.tmp")
+    nbformat.write(notebook, temporary)
+    temporary.replace("executed.ipynb")
+
+
+def cell_finished(cell, cell_index, execute_reply):
+    snapshot()
+    print("DONE", cell_index, execute_reply["content"]["status"], flush=True)
+
+
+snapshot()
 client = NotebookClient(notebook, kernel_name="research", timeout=5400,
                         on_cell_start=lambda cell, cell_index: print("START", cell_index, cell.id, flush=True),
-                        on_cell_executed=lambda cell, cell_index, execute_reply: print("DONE", cell_index, execute_reply["content"]["status"], flush=True))
+                        on_cell_executed=cell_finished)
 try:
     client.execute()
 finally:
-    nbformat.write(notebook, "executed.ipynb")
+    snapshot()
 for filename in ("results.json", "results_report.html"):
     assert Path(filename).stat().st_size > 0, f"Missing artifact: {filename}"

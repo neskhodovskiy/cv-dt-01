@@ -17,9 +17,10 @@ def prepare(url, cache_dir=None):
     cached = None
     if cache_dir is not None:
         filename = unquote(urlsplit(url).path.rsplit("/", 1)[-1])
-        if "/" in filename or "\\" in filename:
+        if not filename or filename in (".", "..") or "/" in filename or "\\" in filename:
             raise ValueError("Dataset URL must end in a ZIP filename")
-        cache_dir = Path(cache_dir)
+        # Distinct source URLs with identical filenames must not reuse the wrong archive.
+        cache_dir = Path(cache_dir) / hashlib.sha256(url.encode("utf-8")).hexdigest()
         cache_dir.mkdir(parents=True, exist_ok=True)
         cached = cache_dir / filename
     cache_hit = cached is not None and cached.is_file()

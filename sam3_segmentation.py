@@ -7,8 +7,9 @@ from PIL import Image
 class Sam3Segmenter:
     model_id = "facebook/sam3"
     threshold = 0.5
+    mask_threshold = 0.5
 
-    def __init__(self, device, classes):
+    def __init__(self, device, classes, revision=None):
         if not isinstance(classes, dict) or not classes or any(
             not isinstance(name, str) or not name.strip()
             or not isinstance(prompt, str) or not prompt.strip()
@@ -20,8 +21,8 @@ class Sam3Segmenter:
         self.num_classes = len(self.classes) + 1  # Class 0 is unassigned background.
         from transformers import Sam3Model, Sam3Processor
         self.device = device
-        self.processor = Sam3Processor.from_pretrained(self.model_id)
-        self.model = Sam3Model.from_pretrained(self.model_id).eval().to(device)
+        self.processor = Sam3Processor.from_pretrained(self.model_id, revision=revision or "main")
+        self.model = Sam3Model.from_pretrained(self.model_id, revision=revision or "main").eval().to(device)
 
     @torch.inference_mode()
     def __call__(self, path):
@@ -33,7 +34,7 @@ class Sam3Segmenter:
             inputs = self.processor(images=image, text=prompt, return_tensors="pt").to(self.device)
             outputs = self.model(**inputs)
             result = self.processor.post_process_instance_segmentation(
-                outputs, threshold=self.threshold, mask_threshold=0.5,
+                outputs, threshold=self.threshold, mask_threshold=self.mask_threshold,
                 target_sizes=[(image.height, image.width)],
             )[0]
             for mask, score in zip(result["masks"], result["scores"]):

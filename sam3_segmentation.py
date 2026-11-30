@@ -30,9 +30,12 @@ class Sam3Segmenter:
             image = source.convert("RGB")
         labels = np.zeros((image.height, image.width), dtype=np.int32)
         confidence = np.zeros(labels.shape, dtype=np.float32)
+        # Encode the image once, then reuse its vision features for every class.
+        image_inputs = self.processor(images=image, return_tensors="pt").to(self.device)
+        vision_embeds = self.model.get_vision_features(pixel_values=image_inputs.pixel_values)
         for category, prompt in enumerate(self.prompts, start=1):
-            inputs = self.processor(images=image, text=prompt, return_tensors="pt").to(self.device)
-            outputs = self.model(**inputs)
+            text_inputs = self.processor(text=prompt, return_tensors="pt").to(self.device)
+            outputs = self.model(vision_embeds=vision_embeds, **text_inputs)
             result = self.processor.post_process_instance_segmentation(
                 outputs, threshold=self.threshold, mask_threshold=self.mask_threshold,
                 target_sizes=[(image.height, image.width)],

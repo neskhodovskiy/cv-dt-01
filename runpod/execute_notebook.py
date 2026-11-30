@@ -2,6 +2,8 @@
 import json
 import re
 import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import nbformat
@@ -38,14 +40,30 @@ def snapshot():
     temporary.replace("executed.ipynb")
 
 
+cell_started_at = {}
+
+
+def utc_timestamp():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+
+def cell_started(cell, cell_index):
+    cell_started_at[cell_index] = time.perf_counter()
+    print("START", cell_index, cell.id, f"at={utc_timestamp()}", flush=True)
+
+
 def cell_finished(cell, cell_index, execute_reply):
+    finished_at = utc_timestamp()
+    started = cell_started_at.pop(cell_index)
+    elapsed = time.perf_counter() - started
     snapshot()
-    print("DONE", cell_index, execute_reply["content"]["status"], flush=True)
+    print("DONE", cell_index, execute_reply["content"]["status"],
+          f"at={finished_at}", f"elapsed_s={elapsed:.3f}", flush=True)
 
 
 snapshot()
 client = NotebookClient(notebook, kernel_name="research", timeout=5400,
-                        on_cell_start=lambda cell, cell_index: print("START", cell_index, cell.id, flush=True),
+                        on_cell_start=cell_started,
                         on_cell_executed=cell_finished)
 try:
     client.execute()

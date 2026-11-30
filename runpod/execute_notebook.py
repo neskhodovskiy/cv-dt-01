@@ -62,7 +62,7 @@ def cell_finished(cell, cell_index, execute_reply):
 
 
 snapshot()
-client = NotebookClient(notebook, kernel_name="research", timeout=5400,
+client = NotebookClient(notebook, kernel_name="research", timeout=4 * 60 * 60,
                         on_cell_start=cell_started,
                         on_cell_executed=cell_finished)
 try:

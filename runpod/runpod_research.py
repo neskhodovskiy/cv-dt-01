@@ -18,7 +18,8 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404"
 MAX_RATE = 0.50
-MAX_SECONDS = 100 * 60  # $0.833 compute at the maximum rate; reserve for storage/cleanup.
+MAX_SECONDS = 4 * 60 * 60  # Up to $2 compute at MAX_RATE, excluding storage.
+CLEANUP_SECONDS = 120
 POLL = 2
 SSH_STARTUP_SECONDS = 180
 VOLUME_NAME = "cv-dt-01-cache"
@@ -39,7 +40,7 @@ def cli(*args, timeout=60):
 def create_expiry_args(allow_local_expiry):
     help_text = subprocess.check_output(["runpodctl", "pod", "create", "--help"], encoding="utf-8", errors="replace")
     if "--terminate-after" in help_text:
-        return ["--terminate-after", "100m"]
+        return ["--terminate-after", f"{MAX_SECONDS // 60}m"]
     if not allow_local_expiry:
         raise RuntimeError("Installed runpodctl does not support --terminate-after. "
                            "Use --allow-local-expiry to rely on local cleanup (keep the computer online).")
@@ -263,8 +264,8 @@ def main():
         parser.error("--limit must be a positive number")
     if not 10 <= args.volume_size <= 4096:
         parser.error("--volume-size must be between 10 and 4096 GB")
-    if not 10 <= args.ssh_timeout <= MAX_SECONDS - 120:
-        parser.error("--ssh-timeout must be between 10 and 5880 seconds")
+    if not 10 <= args.ssh_timeout <= MAX_SECONDS - CLEANUP_SECONDS:
+        parser.error(f"--ssh-timeout must be between 10 and {MAX_SECONDS - CLEANUP_SECONDS} seconds")
     if args.ssh_key:
         args.ssh_key = args.ssh_key.expanduser().resolve()
         if not args.ssh_key.is_file():
@@ -302,7 +303,7 @@ def main():
                     LOG.info("No eligible GPU with a reported data center; waiting before creating storage")
                     options = []
             for _, _, price, gpu_id in options:
-                print(f"Creating {gpu_id} at quoted ${price:.2f}/h; max rental 100 minutes", flush=True)
+                print(f"Creating {gpu_id} at quoted ${price:.2f}/h; max rental {MAX_SECONDS // 60} minutes", flush=True)
                 deadline = time.monotonic() + MAX_SECONDS
                 # One create attempt only: an ambiguous response can mean a billable Pod was created.
                 try:
@@ -372,7 +373,7 @@ def main():
         try:
             LOG.info("Starting dependency installation and notebook execution")
             subprocess.run([*ssh, command], input=hf_token + "\n" + remote, text=True, check=True,
-                           timeout=max(1, remaining(deadline) - 120))
+                           timeout=max(1, remaining(deadline) - CLEANUP_SECONDS))
         except subprocess.TimeoutExpired:
             timed_out = True
             LOG.warning("Rental deadline reached; retaining completed query checkpoints and partial artifacts")

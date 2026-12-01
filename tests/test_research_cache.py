@@ -97,9 +97,9 @@ class ResearchCacheTests(unittest.TestCase):
                    (np.empty((0, 2), dtype=np.float32), np.empty((0, 2), dtype=np.float32))]]
         payload = pack_matches(points, [0.1, 0.3])
         cache.validate_matches(payload)
-        key = cache.key('LightGlue', {'weights': 'example'}, ('# cache-stage: lightglue',), ('numpy',))
-        cache.store('LightGlue', key, payload)
-        reused, info = cache.load('LightGlue', key, cache.validate_matches)
+        key = cache.key('LoMa-R', {'weights': 'example'}, ('# cache-stage: loma',), ('numpy',))
+        cache.store('LoMa-R', key, payload)
+        reused, info = cache.load('LoMa-R', key, cache.validate_matches)
         self.assertEqual(info['status'], 'hit')
         restored, times = cache.unpack_matches(reused)
         self.assertEqual(times, [0.1, 0.3])
@@ -186,7 +186,7 @@ class ResearchCacheTests(unittest.TestCase):
             'run_status': 'partial',
             'stage_progress': {'SAM3': {'completed': 1, 'total': 3, 'resumed': 1}},
             'result_cache': {
-                'LightGlue': {'status': 'hit', 'key': 'cache-key', 'created_at_utc': '2026-01-01T00:00:00Z'},
+                'LoMa-R': {'status': 'hit', 'key': 'cache-key', 'created_at_utc': '2026-01-01T00:00:00Z'},
                 'SAM3': {'status': 'miss', 'key': 'new-key', 'stored': True},
             },
             'run_timing': {'stages_s': {'stage1': 0.05}},
@@ -206,10 +206,10 @@ class ResearchCacheTests(unittest.TestCase):
         by_marker = {src.splitlines()[0]: src for src in cells}
         base_packages = ('torch', 'torchvision', 'numpy', 'pillow')
         seg_packages = (*base_packages, 'transformers', 'huggingface-hub', 'safetensors', 'tokenizers', 'scipy')
-        lightglue_dir = self.root / 'lightglue'
-        lightglue_dir.mkdir()
-        (lightglue_dir / '__init__.py').write_text('# mock lightglue')
-        weights = {'superpoint': 'sha1', 'lightglue': 'sha2'}
+        loma_dir = self.root / 'loma'
+        loma_dir.mkdir()
+        (loma_dir / '__init__.py').write_text('# mock loma')
+        weights = {'loma_R.pth': 'sha1'}
         classes = {'text': 'text', 'logo': 'logo'}
         points = [[(np.zeros((0, 2), dtype=np.float32), np.zeros((0, 2), dtype=np.float32))] * 2]
         matches = pack_matches(points, [0.1, 0.2])
@@ -237,18 +237,19 @@ class ResearchCacheTests(unittest.TestCase):
             threshold = 0.5
             mask_threshold = 0.5
 
-        lightglue = types.ModuleType('lightglue')
-        lightglue.__file__ = str(lightglue_dir / '__init__.py')
-        lightglue.LightGlue = lightglue.SuperPoint = NeverLoad
-        utils = types.ModuleType('lightglue.utils')
-        utils.load_image = NeverLoad
+        loma = types.ModuleType('loma')
+        loma.__file__ = str(loma_dir / '__init__.py')
+        loma.LoMa = NeverLoad
+        loma.LoMaR = lambda **kwargs: types.SimpleNamespace(**kwargs)
+        loma_device = types.ModuleType('loma.device')
+        loma_device.device = types.SimpleNamespace(type='cpu')
         transformers = types.ModuleType('transformers')
         transformers.AutoImageProcessor = transformers.SegformerForSemanticSegmentation = NeverLoad
         ndimage = types.ModuleType('scipy.ndimage')
         ndimage.label = NeverLoad
         sam = types.ModuleType('sam3_segmentation')
         sam.Sam3Segmenter = FakeSam
-        modules = {'lightglue': lightglue, 'lightglue.utils': utils, 'transformers': transformers,
+        modules = {'loma': loma, 'loma.device': loma_device, 'transformers': transformers,
                    'scipy.ndimage': ndimage, 'sam3_segmentation': sam}
         results = {'config': {}, 'stage1': {}, 'stage2': {}, 'stage3': {},
                    'result_cache': {}, 'run_timing': {'stages_s': {}}}
@@ -257,7 +258,7 @@ class ResearchCacheTests(unittest.TestCase):
             BASE_CACHE_PACKAGES=base_packages, SEG_CACHE_PACKAGES=seg_packages,
             SEGFORMER_MODEL='segformer-test', SAM3_CLASSES=classes, SEED=42,
             torch=types.SimpleNamespace(inference_mode=FakeInference),
-            device=types.SimpleNamespace(type='cpu'), checkpoint_identity=lambda _: weights,
+            device=types.SimpleNamespace(type='cpu'), checkpoint_identity=lambda *_: weights,
             hf_revision=lambda _: 'immutable-test-revision', pack_matches=pack_matches,
             matches_digest=matches_digest, pack_segmentation=pack_segmentation,
             unpack_segmentation=unpack_segmentation, display=lambda _: None,
@@ -268,12 +269,12 @@ class ResearchCacheTests(unittest.TestCase):
                      and node.name in ('cache_load', 'cache_store', 'evaluate', 'timing', 'leader')]
         exec(compile(ast.Module(body=functions, type_ignores=[]), '<notebook helpers>', 'exec'), namespace)
         with patch('research_cache.version', return_value='test-version'), patch.dict(sys.modules, modules):
-            lg_key = cache.key('LightGlue', {'max_num_keypoints': 2048, 'features': 'superpoint', 'weights': weights},
-                               ('# cache-stage: common', '# cache-stage: lightglue'),
-                               (*base_packages, 'lightglue', 'kornia', 'opencv-python'),
-                               [lightglue_dir / '__init__.py'])
-            cache.store('LightGlue', lg_key, matches)
-            geo_key = cache.key('MAGSAC', {'lightglue_key': lg_key, 'matches': matches_digest(matches)},
+            lg_key = cache.key('LoMa-R', {'num_keypoints': 2048, 'filter_threshold': 0.1, 'weights': weights, 'mp': False},
+                               ('# cache-stage: common', '# cache-stage: loma'),
+                               (*base_packages, 'lomatch', 'einops', 'opencv-python'),
+                               [loma_dir / '__init__.py'])
+            cache.store('LoMa-R', lg_key, matches)
+            geo_key = cache.key('MAGSAC', {'loma_key': lg_key, 'matches': matches_digest(matches)},
                                 ('# cache-stage: common', '# cache-stage: geometry'), ('numpy', 'opencv-python'))
             cache.store('MAGSAC', geo_key, {'scores': np.array([[0, 0]]), 'seconds': np.array([0.01, 0.02])})
             seg_key = cache.key('SegFormer', {'model': 'segformer-test', 'revision': 'immutable-test-revision'},
@@ -285,10 +286,10 @@ class ResearchCacheTests(unittest.TestCase):
                                 ('# cache-stage: common', '# cache-stage: segformer', '# cache-stage: sam3'),
                                 seg_packages, (Path('sam3_segmentation.py'), Path('segmentation_runner.py')))
             cache.store('SAM3', sam_key, segmentation)
-            for stage in ('lightglue', 'geometry', 'segformer', 'sam3'):
+            for stage in ('loma', 'geometry', 'segformer', 'sam3'):
                 exec(by_marker['# cache-stage: ' + stage], namespace)
         self.assertEqual({name: record['status'] for name, record in results['result_cache'].items()},
-                         {name: 'hit' for name in ('LightGlue', 'MAGSAC', 'SegFormer', 'SAM3')})
+                         {name: 'hit' for name in ('LoMa-R', 'MAGSAC', 'SegFormer', 'SAM3')})
         self.assertEqual(results['stage3_sam']['SAM3']['metrics']['Top-1'], 1.0)
         self.assertAlmostEqual(results['stage3_sam']['SAM3']['timing']['total_s'], 0.3)
 

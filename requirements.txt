@@ -1,2 +1,3 @@
-# Default profile for the original Intel Mac (Python 3.11).
+# Legacy Intel Mac profile (incompatible with LoMa-R); for the current research use requirements-runpod.txt, requirements-apple-silicon.txt or requirements-windows.txt.
+
 -r requirements-intel-mac.txt

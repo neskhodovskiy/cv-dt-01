@@ -75,6 +75,7 @@ summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-a
 {% for key, label in [('url','Адреса архіву'),('archive_bytes','Розмір ZIP, байт'),('archive_sha256','SHA-256 архіву'),('query_dir','Папка запитів'),('candidate_dir','Папка кандидатів'),('available_queries','Доступні запити'),('available_candidates','Доступні кандидати'),('evaluated_queries','Оцінені запити'),('evaluated_pairs','Оцінені пари'),('candidates_per_query','Кандидатів на запит')] %}
 <tr><td>{{ label }}</td><td style="overflow-wrap:anywhere">{{ fmt(data.dataset.get(key)) }}</td></tr>
 {% endfor %}</tbody></table></div></section>{% endif %}
+{% set matcher_name = (data.get('stage1',{})|list|first)|default('LoMa-R') %}
 {% if data.get('run_timing') %}<section><h2>Час виконання</h2>
 {% set run = data.run_timing %}
 <div class="scroll"><table>{{ head(['Показник','Значення']) }}<tbody>
@@ -83,12 +84,12 @@ summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-a
 {% endfor %}</tbody></table></div>
 <h3>Фактична тривалість етапів</h3>
 <div class="scroll"><table>{{ head(['Етап','Час, с']) }}<tbody>
-{% for key, label in [('stage1','1. LightGlue'),('stage2','2. MAGSAC'),('stage3','3.1. SegFormer та RAG'),('stage3_sam','3.2. SAM3 та RAG'),('stage3_alpha','3.3. Порівняння α'),('stage4','4. Взаємодоповнюваність'),('stage5','5. Порівняння')] %}
+{% for key, label in [('stage1','1. ' ~ matcher_name),('stage2','2. MAGSAC'),('stage3','3.1. SegFormer та RAG'),('stage3_sam','3.2. SAM3 та RAG'),('stage3_alpha','3.3. Порівняння α'),('stage4','4. Взаємодоповнюваність'),('stage5','5. Порівняння')] %}
 <tr><td>{{ label }}</td><td>{{ fmt(run.get('stages_s',{}).get(key)) }}</td></tr>
 {% endfor %}</tbody></table></div>
 <p>Час етапів включає завантаження моделей, прогрів, читання/запис кешу та службові операції; час методів нижче вимірює обробку пар (історичні вимірювання для кешованих етапів). Час ноутбука може включати паузи між комірками, але не підготовку датасету чи генерацію HTML.</p></section>{% endif %}
-{{ method_section('1. Базова оцінка LightGlue', data.get('stage1',{})) }}
-{{ method_section('2. Геометрична перевірка MAGSAC', data.get('stage2',{}), baseline=data.get('stage1',{}).get('LightGlue')) }}
+{{ method_section('1. Базова оцінка ' ~ matcher_name, data.get('stage1',{})) }}
+{{ method_section('2. Геометрична перевірка MAGSAC', data.get('stage2',{}), baseline=data.get('stage1',{}).get(matcher_name)) }}
 {{ method_section('3.1. SegFormer та RAG', data.get('stage3',{}), 'Час чистого SegFormer вимірюється без RAG; час SegFormer + RAG додатково включає побудову та порівняння графів.') }}
 {{ method_section('3.2. SAM3 та RAG', data.get('stage3_sam',{})) }}
 {% if data.get('stage3_alpha') %}<section><h2>3.3. Порівняння значень α</h2>
@@ -109,7 +110,7 @@ summary{cursor:pointer;color:#245c8a;font-weight:600}footer{color:#64748b;text-a
 </div></section>{% endif %}
 {% set stage5 = data.get('stage5',{}) %}
 {{ method_section('5. Сегментація проти матчера',stage5.get('methods',{}),'Незалежне початкове ранжування без MAGSAC та об’єднання балів матчера із сегментацією.') }}
-{% if stage5 %}<section><h2>Різниця {{ stage5.get('selected_segmentation','SegFormer') }} − LightGlue</h2><div class="scroll"><table>{{ head(metrics) }}<tbody><tr>{% for m in metrics %}<td>{{ fmt(stage5.get('delta_segmentation_vs_lightglue',stage5.get('delta_segformer_vs_lightglue',{}))[m]) }}</td>{% endfor %}</tr></tbody></table></div><p>Відношення часу сегментації / LightGlue: <strong>{{ '%.3f'|format(stage5.get('time_ratio_segmentation_vs_lightglue',stage5.get('time_ratio_segformer_vs_lightglue'))) }}×</strong></p></section>{% endif %}
+{% if stage5 %}<section><h2>Різниця {{ stage5.get('selected_segmentation','SegFormer') }} − {{ matcher_name }}</h2><div class="scroll"><table>{{ head(metrics) }}<tbody><tr>{% for m in metrics %}<td>{{ fmt(stage5.get('delta_segmentation_vs_loma',stage5.get('delta_segmentation_vs_lightglue',stage5.get('delta_segformer_vs_lightglue',{})))[m]) }}</td>{% endfor %}</tr></tbody></table></div><p>Відношення часу сегментації / {{ matcher_name }}: <strong>{{ '%.3f'|format(stage5.get('time_ratio_segmentation_vs_loma',stage5.get('time_ratio_segmentation_vs_lightglue',stage5.get('time_ratio_segformer_vs_lightglue')))) }}×</strong></p></section>{% endif %}
 <section><h2>Ранги за кожним запитом</h2><p>Для нічиїх показано очікуваний ранг і межі можливих рангів. Порядок відображення кандидатів з однаковим балом не впливає на метрики.</p><details><summary>Показати детальну таблицю</summary><div class="scroll"><table>{{ head(['Метод','Запит','Ранг','Час, с','Ранжування кандидатів']) }}<tbody>
 {% for stage in ['stage1','stage2','stage3','stage3_sam','stage3_alpha'] %}{% for name,item in data.get(stage,{}).items() %}{% for row in item.queries %}<tr><td>{{ name }}</td><td>{{ row.query }}</td><td>{{ fmt(row.rank) }}{% if row.get('rank_min') != row.get('rank_max') %} ({{ row.rank_min }}–{{ row.rank_max }}){% endif %}</td><td>{{ fmt(row.get('total_s')) }}</td><td>{{ row.ranking|join(', ') }}</td></tr>{% endfor %}{% endfor %}{% endfor %}
 </tbody></table></div></details></section>

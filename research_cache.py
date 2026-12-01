@@ -55,9 +55,8 @@ def hardware_identity(torch, device):
     return result
 
 
-def checkpoint_identity(torch):
+def checkpoint_identity(torch, names=('superpoint_v1.pth', 'superpoint_lightglue_v0-1_arxiv.pth')):
     directory = Path(torch.hub.get_dir()) / 'checkpoints'
-    names = ('superpoint_v1.pth', 'superpoint_lightglue_v0-1_arxiv.pth')
     if not all((directory / name).is_file() for name in names):
         return None
     try:

@@ -5,6 +5,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import shlex
 import signal
 import subprocess
@@ -26,7 +27,24 @@ VOLUME_NAME = "cv-dt-01-cache"
 VOLUME_SIZE_GB = 50
 REMOTE_RESEARCH = "/tmp/research"
 LOG = logging.getLogger("runpod_research")
-GPU_RANK = ("H200", "H100", "B200", "RTX 5090", "A100", "RTX 4090", "RTX 6000 Ada", "L40S", "L40", "RTX 3090", "A6000", "A5000", "A40")
+# Approximate speed order, fastest first. Names match whole tokens of RunPod gpuId values,
+# so "A40" does not match "RTX A4000" and "L40" does not match "L40S".
+GPU_RANK = ("H200", "H100", "B200", "RTX 5090", "A100", "RTX 4090", "RTX 6000 Ada", "L40S", "L40", "RTX 3090",
+            "A6000", "A5000", "A40", "RTX 4000 Ada", "A4500", "L4", "A4000", "RTX 2000 Ada")
+
+
+def gpu_rank(name):
+    """Position of a RunPod gpuId in GPU_RANK; unknown models rank last."""
+    return next((i for i, model in enumerate(GPU_RANK)
+                 if re.search(rf"(?<!\w){re.escape(model)}(?!\w)", name)), len(GPU_RANK))
+
+
+def min_gpu_rank(model):
+    """Rank limit for --min-gpu: the listed model or any faster one."""
+    matches = [i for i, known in enumerate(GPU_RANK) if known.lower() == model.strip().lower()]
+    if not matches:
+        raise argparse.ArgumentTypeError(f"Unknown GPU model {model!r}; choose one of: {', '.join(GPU_RANK)}")
+    return matches[0]
 
 
 def cli(*args, timeout=60):
@@ -67,7 +85,8 @@ def api(path, method="GET"):
         return json.loads(body) if body else None
 
 
-def candidates(gpus, data_center=None):
+def candidates(gpus, data_center=None, min_rank=None):
+    """Affordable available GPUs, best first; with min_rank, only that rank or faster."""
     choices = []
     for gpu in gpus:
         price = gpu.get("securePricePerHr")
@@ -78,7 +97,9 @@ def candidates(gpus, data_center=None):
         if data_center and data_center not in available_centers(gpu):
             continue
         name = gpu["gpuId"]
-        rank = next((i for i, model in enumerate(GPU_RANK) if model in name), len(GPU_RANK))
+        rank = gpu_rank(name)
+        if min_rank is not None and rank > min_rank:
+            continue
         choices.append((rank, -gpu["memoryInGb"], price, name))
     return sorted(choices)
 
@@ -103,14 +124,14 @@ def find_volume(name):
     return matches[0] if matches else None
 
 
-def preferred_center(gpus, options):
+def preferred_center(gpus, options, min_rank=None):
     # Start with the highest-ranked affordable GPU, then prefer a center with
     # more eligible GPU models to improve future placement opportunities.
     by_id = {gpu["gpuId"]: gpu for gpu in gpus}
     for _, _, _, gpu_id in options:
         centers = available_centers(by_id[gpu_id])
         if centers:
-            return min(centers, key=lambda dc: (-len(candidates(gpus, dc)), dc))
+            return min(centers, key=lambda dc: (-len(candidates(gpus, dc, min_rank)), dc))
     return None
 
 
@@ -247,6 +268,8 @@ def main():
                         help="Dataset ZIP URL (default: %(default)s)")
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
     parser.add_argument("--dry-run", action="store_true", help="List eligible GPUs, never create a Pod")
+    parser.add_argument("--min-gpu", type=min_gpu_rank, default=None, metavar="MODEL",
+                        help="Only rent this GPU model or a faster one (approximate order): " + ", ".join(GPU_RANK))
     parser.add_argument("--no-result-cache", action="store_true", help="Recompute all model stages without reading or writing the persistent result cache")
     parser.add_argument("--allow-local-expiry", action="store_true", help="Allow CLI without server-side automatic termination; keep this host running")
     parser.add_argument("--ssh-timeout", type=int, default=SSH_STARTUP_SECONDS, help="Maximum seconds to wait for direct SSH (default 180)")
@@ -278,6 +301,12 @@ def main():
     pod_id = None
     volume = None
     try:
+        if args.min_gpu is not None:
+            print("Minimum GPU:", GPU_RANK[args.min_gpu], "or faster:", ", ".join(GPU_RANK[:args.min_gpu + 1]), flush=True)
+        if args.dry_run:
+            # Read-only: show what a real run could rent, given the existing volume's data center.
+            volume = find_volume(args.volume_name)
+            print("Volume data center:", volume["dataCenter"] if volume else "none (a new volume would be created)", flush=True)
         if not args.dry_run:
             expiry_args = create_expiry_args(args.allow_local_expiry)
             # Fail before billing if the branch cannot be cloned with the supplied access.
@@ -289,12 +318,12 @@ def main():
                 LOG.info("Reusing network volume %s (%s GB) in %s", volume["id"], volume["size"], volume["dataCenter"])
         while True:
             gpus = cli("gpu", "list")
-            options = candidates(gpus, volume["dataCenter"] if volume else None)
+            options = candidates(gpus, volume["dataCenter"] if volume else None, args.min_gpu)
             print("Eligible GPUs:", [(x[3], x[2]) for x in options], flush=True)
             if args.dry_run:
                 return
             if not volume and options:
-                center = preferred_center(gpus, options)
+                center = preferred_center(gpus, options, args.min_gpu)
                 if center:
                     volume = create_volume(args.volume_name, args.volume_size, center)
                     LOG.info("Persistent volume %s ready in %s; it will not be deleted automatically", volume["id"], volume["dataCenter"])

@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+from research_stats import make_split, split_metrics
 from research_cache import ResultCache, matches_digest, pack_matches, pack_segmentation, unpack_segmentation
 from segmentation_runner import run_segmentation
 
@@ -243,13 +244,15 @@ class ResearchCacheTests(unittest.TestCase):
         loma.LoMaR = lambda **kwargs: types.SimpleNamespace(**kwargs)
         loma_device = types.ModuleType('loma.device')
         loma_device.device = types.SimpleNamespace(type='cpu')
+        loma_features = types.ModuleType('loma.features')
+        loma.features = loma_features
         transformers = types.ModuleType('transformers')
         transformers.AutoImageProcessor = transformers.SegformerForSemanticSegmentation = NeverLoad
         ndimage = types.ModuleType('scipy.ndimage')
         ndimage.label = NeverLoad
         sam = types.ModuleType('sam3_segmentation')
         sam.Sam3Segmenter = FakeSam
-        modules = {'loma': loma, 'loma.device': loma_device, 'transformers': transformers,
+        modules = {'loma': loma, 'loma.device': loma_device, 'loma.features': loma_features, 'transformers': transformers,
                    'scipy.ndimage': ndimage, 'sam3_segmentation': sam}
         results = {'config': {}, 'stage1': {}, 'stage2': {}, 'stage3': {},
                    'result_cache': {}, 'run_timing': {'stages_s': {}}}
@@ -257,19 +260,22 @@ class ResearchCacheTests(unittest.TestCase):
             np=np, Path=Path, time=time, result_cache=cache, results=results, groups=self.groups,
             BASE_CACHE_PACKAGES=base_packages, SEG_CACHE_PACKAGES=seg_packages,
             SEGFORMER_MODEL='segformer-test', SAM3_CLASSES=classes, SEED=42,
-            torch=types.SimpleNamespace(inference_mode=FakeInference),
+            torch=types.SimpleNamespace(inference_mode=FakeInference, float32='float32'),
             device=types.SimpleNamespace(type='cpu'), checkpoint_identity=lambda *_: weights,
             hf_revision=lambda _: 'immutable-test-revision', pack_matches=pack_matches,
             matches_digest=matches_digest, pack_segmentation=pack_segmentation,
             unpack_segmentation=unpack_segmentation, display=lambda _: None,
             table=lambda methods: methods, save=lambda: None,
+            LOMA_MIXED_PRECISION=False, warnings=__import__('warnings'), split_metrics=split_metrics,
+            query_split=make_split([q.name for q, _ in self.groups], 0.5, 42),
         )
         common = ast.parse(by_marker['# cache-stage: common'])
         functions = [node for node in common.body if isinstance(node, ast.FunctionDef)
                      and node.name in ('cache_load', 'cache_store', 'evaluate', 'timing', 'leader')]
         exec(compile(ast.Module(body=functions, type_ignores=[]), '<notebook helpers>', 'exec'), namespace)
         with patch('research_cache.version', return_value='test-version'), patch.dict(sys.modules, modules):
-            lg_key = cache.key('LoMa-R', {'num_keypoints': 2048, 'filter_threshold': 0.1, 'weights': weights, 'mp': False},
+            lg_key = cache.key('LoMa-R', {'num_keypoints': 2048, 'filter_threshold': 0.1, 'weights': weights, 'mp': False,
+                                         'float32_descriptor': True},
                                ('# cache-stage: common', '# cache-stage: loma'),
                                (*base_packages, 'lomatch', 'einops', 'opencv-python'),
                                [loma_dir / '__init__.py'])
@@ -292,6 +298,8 @@ class ResearchCacheTests(unittest.TestCase):
                          {name: 'hit' for name in ('LoMa-R', 'MAGSAC', 'SegFormer', 'SAM3')})
         self.assertEqual(results['stage3_sam']['SAM3']['metrics']['Top-1'], 1.0)
         self.assertAlmostEqual(results['stage3_sam']['SAM3']['timing']['total_s'], 0.3)
+        self.assertIn('split_metrics', results['stage3_sam']['SAM3'])
+        self.assertEqual(loma_features.amp_dtype, namespace['torch'].float32)
 
 
 if __name__ == '__main__':

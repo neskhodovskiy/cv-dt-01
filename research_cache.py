@@ -186,6 +186,12 @@ class ResultCache:
             self.validate_scores(arrays[name])
         for name in ('node_seconds', 'graph_seconds', 'rag_seconds'):
             self.validate_times(arrays[name])
+        if 'masks' in arrays:
+            images = len(self.counts) + self.pairs
+            masks, hw, names = arrays['masks'], arrays['mask_hw'], arrays['mask_names']
+            if (masks.ndim != 3 or len(masks) != images or masks.dtype.kind != 'u' or hw.shape != (images, 2)
+                    or names.shape != (images,) or len(set(names.tolist())) != images):
+                raise ValueError('invalid cached masks')
 
     def unpack_matches(self, arrays):
         offsets = arrays['offsets']
@@ -215,10 +221,24 @@ def matches_digest(arrays):
     return digest.hexdigest()
 
 
-def pack_segmentation(scores, times, rag_times, model):
-    return {"nodes": np.asarray(scores[model]), "graphs": np.asarray(scores[model + ' + RAG']),
-            "node_seconds": np.asarray(times[model]), "graph_seconds": np.asarray(times[model + ' + RAG']),
-            "rag_seconds": np.asarray(rag_times)}
+def pack_segmentation(scores, times, rag_times, model, masks=None):
+    arrays = {"nodes": np.asarray(scores[model]), "graphs": np.asarray(scores[model + ' + RAG']),
+              "node_seconds": np.asarray(times[model]), "graph_seconds": np.asarray(times[model + ' + RAG']),
+              "rag_seconds": np.asarray(rag_times)}
+    if masks:
+        names = list(masks)
+        arrays.update(masks=np.stack([masks[n][0] for n in names]),
+                      mask_hw=np.asarray([masks[n][1] for n in names], dtype=np.int64),
+                      mask_names=np.asarray(names))
+    return arrays
+
+
+def unpack_masks(arrays):
+    """{image name: (label map, (height, width))}, or None for caches without masks."""
+    if 'masks' not in arrays:
+        return None
+    return {str(name): (mask, tuple(int(v) for v in hw))
+            for name, mask, hw in zip(arrays['mask_names'], arrays['masks'], arrays['mask_hw'])}
 
 
 def unpack_segmentation(arrays, model):

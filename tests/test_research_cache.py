@@ -13,7 +13,7 @@ from unittest.mock import patch
 import numpy as np
 
 from research_stats import make_split, split_metrics
-from research_cache import ResultCache, matches_digest, pack_matches, pack_segmentation, unpack_segmentation
+from research_cache import ResultCache, matches_digest, pack_matches, pack_segmentation, unpack_masks, unpack_segmentation
 from segmentation_runner import run_segmentation
 
 
@@ -160,6 +160,48 @@ class ResearchCacheTests(unittest.TestCase):
         self.assertEqual(result[-1], 0)
         self.assertEqual(len(calls), 10)
 
+    def test_segmentation_masks_survive_resume_and_cache(self):
+        from research_cache import unpack_masks
+        groups = []
+        for index in range(2):
+            q = self.root / f'mq{index}.png'
+            candidates = [self.root / f'mc{index}_{i}.png' for i in range(2)]
+            for path in (q, *candidates):
+                path.write_bytes(path.name.encode())
+            groups.append((q, candidates))
+        cache = ResultCache(self.root / 'cache', groups, self.metadata, 42, self.hardware, NOTEBOOK)
+        key = self.key(cache)
+
+        def segment(path):
+            value = int(path.stem[-1])
+            return np.full((8, 6), value, dtype=np.int64)
+
+        def norm(value):
+            return value / max(np.linalg.norm(value), 1e-12)
+
+        def timed(fn, *args):
+            return fn(*args), 1.0
+
+        def interrupted(scores, times, rag, restored):
+            raise InterruptedError('simulated pod interruption')
+
+        args = (groups, 'SAM3', segment, 3, norm, lambda mask, classes: norm(np.ones(classes ** 2)), timed, cache, key)
+        first = {}
+        with self.assertRaises(InterruptedError):
+            run_segmentation(*args, interrupted, lambda groups, **_: groups, masks=first, mask_size=4)
+        masks = {}
+        scores, times, rag, restored = run_segmentation(*args, lambda *a: None, lambda groups, **_: groups,
+                                                        masks=masks, mask_size=4)
+        self.assertEqual(restored, 1)
+        self.assertEqual(len(masks), 6)  # Restored group included.
+        mask, hw = masks['mc0_1.png']
+        self.assertEqual((mask.shape, hw, int(mask[0, 0])), ((4, 4), (8, 6), 1))
+        packed = pack_segmentation(scores, times, rag, 'SAM3', masks)
+        cache.validate_segmentation(packed)
+        restored_masks = unpack_masks(packed)
+        np.testing.assert_array_equal(restored_masks['mq1.png'][0], masks['mq1.png'][0])
+        self.assertIsNone(unpack_masks(pack_segmentation(scores, times, rag, 'SAM3')))
+
     def test_distinct_dataset_urls_with_same_filename(self):
         from runpod import prepare_dataset
 
@@ -264,7 +306,7 @@ class ResearchCacheTests(unittest.TestCase):
             device=types.SimpleNamespace(type='cpu'), checkpoint_identity=lambda *_: weights,
             hf_revision=lambda _: 'immutable-test-revision', pack_matches=pack_matches,
             matches_digest=matches_digest, pack_segmentation=pack_segmentation,
-            unpack_segmentation=unpack_segmentation, display=lambda _: None,
+            unpack_segmentation=unpack_segmentation, unpack_masks=unpack_masks, MASK_SIZE=128, display=lambda _: None,
             table=lambda methods: methods, save=lambda: None,
             LOMA_MIXED_PRECISION=False, warnings=__import__('warnings'), split_metrics=split_metrics,
             query_split=make_split([q.name for q, _ in self.groups], 0.5, 42),
@@ -283,12 +325,13 @@ class ResearchCacheTests(unittest.TestCase):
             geo_key = cache.key('MAGSAC', {'loma_key': lg_key, 'matches': matches_digest(matches)},
                                 ('# cache-stage: common', '# cache-stage: geometry'), ('numpy', 'opencv-python'))
             cache.store('MAGSAC', geo_key, {'scores': np.array([[0, 0]]), 'seconds': np.array([0.01, 0.02])})
-            seg_key = cache.key('SegFormer', {'model': 'segformer-test', 'revision': 'immutable-test-revision'},
+            seg_key = cache.key('SegFormer', {'model': 'segformer-test', 'revision': 'immutable-test-revision', 'mask_size': 128},
                                 ('# cache-stage: common', '# cache-stage: segformer'), seg_packages,
                                 (Path('segmentation_runner.py'),))
             cache.store('SegFormer', seg_key, segmentation)
             sam_key = cache.key('SAM3', {'model': FakeSam.model_id, 'revision': 'immutable-test-revision',
-                                 'classes': list(classes.items()), 'threshold': 0.5, 'mask_threshold': 0.5},
+                                 'classes': list(classes.items()), 'threshold': 0.5, 'mask_threshold': 0.5,
+                                 'mask_size': 128},
                                 ('# cache-stage: common', '# cache-stage: segformer', '# cache-stage: sam3'),
                                 seg_packages, (Path('sam3_segmentation.py'), Path('segmentation_runner.py')))
             cache.store('SAM3', sam_key, segmentation)

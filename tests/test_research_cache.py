@@ -60,7 +60,7 @@ class ResearchCacheTests(unittest.TestCase):
         original = self.key(self.make_cache())
         notebook = json.loads(NOTEBOOK.read_text())
         config = next(cell for cell in notebook['cells'] if 'ALPHA_VALUES =' in ''.join(cell['source']))
-        config['source'] = ''.join(config['source']).replace('(0.25, 0.5, 0.75)', '(0.1, 0.9)')
+        config['source'] = ''.join(config['source']).replace('(0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75)', '(0.1, 0.9)')
         other = self.root / 'different.ipynb'
         other.write_text(json.dumps(notebook))
         self.assertEqual(original, self.key(self.make_cache(notebook=other)))

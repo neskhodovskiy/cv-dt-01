@@ -188,7 +188,7 @@ class LayoutBase:
         self.fft_size = fft.next_fast_len(rotated.shape[-1] + size, real=True)
         onehot = np.stack([_one_hot(r, self.classes) for r in rotated])  # (R, K, S, S); outside/unknown are all-zero
         shape = (self.fft_size, self.fft_size)
-        self.spectrum = fft.rfft2(onehot, s=shape, workers=-1)
+        self.spectrum = fft.rfft2(onehot, s=shape)
         self.known_spectrum = fft.rfft2(onehot.sum(1), s=shape)
 
     def score(self, mask):
@@ -213,10 +213,11 @@ class LayoutBase:
             fractions = onehot.sum((1, 2)) / known
             spectrum = np.conj(fft.rfft2(onehot, s=shape))
             known_spectrum = spectrum.sum(0)
-            agree = fft.irfft2((self.spectrum * spectrum[None]).sum(1), s=shape, workers=-1)
-            overlap = fft.irfft2(self.known_spectrum * known_spectrum[None], s=shape, workers=-1)
-            chance = fft.irfft2(np.tensordot(self.spectrum, fractions, axes=([1], [0])) * known_spectrum[None], s=shape, workers=-1)
-            valid = overlap >= self.min_overlap * known - 0.5
+            agree = fft.irfft2((self.spectrum * spectrum[None]).sum(1), s=shape)
+            overlap = fft.irfft2(self.known_spectrum * known_spectrum[None], s=shape)
+            chance = fft.irfft2(np.tensordot(self.spectrum, fractions, axes=([1], [0])) * known_spectrum[None], s=shape)
+            # At least one overlapping pixel: tiny masks would otherwise admit empty placements (0 / 0).
+            valid = overlap >= max(self.min_overlap * known, 1) - 0.5
             if not valid.any():
                 continue
             observed = np.clip(agree[valid] / overlap[valid], 0, 1)

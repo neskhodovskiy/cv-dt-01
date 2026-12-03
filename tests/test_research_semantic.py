@@ -132,6 +132,15 @@ class LayoutTests(unittest.TestCase):
         single = LayoutBase(np.ones((32, 32), np.uint8), classes=[0, 1], size=32)
         self.assertEqual(single.score(np.ones((32, 32), np.uint8)), 0.0)  # chance agreement is 1
 
+    def test_tiny_template_is_finite(self):
+        # SAM3 masks are mostly background (unknown); one known pixel must not give 0 / 0.
+        query = np.zeros((128, 128), np.uint8)
+        query[10:60, 10:60] = 1
+        template = np.zeros((128, 128), np.uint8)
+        template[5, 5] = 2
+        score = LayoutBase(query, classes=range(5), unknown=0).score(template)
+        self.assertTrue(np.isfinite(score))
+
     def test_built_up_fraction(self):
         self.assertAlmostEqual(built_up_fraction(quadrants(), [1, 2]), 0.5)
         self.assertAlmostEqual(built_up_fraction(quadrants(), [1], unknown=0), 1 / 3)

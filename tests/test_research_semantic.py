@@ -1,10 +1,11 @@
 """Unit tests for semantic match verification on synthetic masks; no GPU needed."""
 import unittest
 
+import cv2
 import numpy as np
 
-from research_semantic import (class_agreement, class_ids, downsample_labels, homography, labels_at,
-                               semantic_scores, warp_agreement)
+from research_semantic import (LayoutBase, built_up_fraction, class_agreement, class_ids, downsample_labels,
+                               homography, labels_at, prioritise_keypoints, semantic_scores, warp_agreement)
 
 SIZE, IMAGE = 128, 512
 
@@ -87,6 +88,53 @@ class SemanticTests(unittest.TestCase):
     def test_class_ids(self):
         labels = {0: "background", 1: "Trees", 2: "water body", 3: "road"}
         self.assertEqual(class_ids(labels, ("trees", "water body")), [1, 2])
+
+
+class GuidedKeypointTests(unittest.TestCase):
+    def test_stable_first_within_budget(self):
+        mask = quadrants()  # class 3 = bottom-right quadrant
+        keypoints = np.array([[0.5, 0.5], [-0.5, -0.5], [0.6, 0.6], [0.5, -0.5], [-0.5, 0.5]])  # 0 and 2 on class 3
+        chosen, stable = prioritise_keypoints(keypoints, mask, [3], k=3)
+        self.assertEqual(chosen.tolist(), [1, 3, 4])
+        self.assertEqual(stable, 3)
+        chosen, stable = prioritise_keypoints(keypoints, mask, [3], k=4)
+        self.assertEqual(chosen.tolist(), [0, 1, 3, 4])  # budget filled by the most confident unstable one
+        self.assertEqual(stable, 3)
+
+    def test_no_unstable_keeps_top_k(self):
+        keypoints = np.random.default_rng(0).uniform(-1, 1, (50, 2))
+        chosen, stable = prioritise_keypoints(keypoints, quadrants(), [], k=20)
+        self.assertEqual(chosen.tolist(), list(range(20)))
+        self.assertEqual(stable, 20)
+
+
+def blobs(seed, size=96):
+    """Random smooth three-class layout."""
+    rng = np.random.default_rng(seed)
+    field = cv2.GaussianBlur(rng.normal(size=(size, size)), (0, 0), 8)
+    return np.digitize(field, np.quantile(field, [0.33, 0.66])).astype(np.uint8)
+
+
+class LayoutTests(unittest.TestCase):
+    def test_rotated_crop_scores_higher_than_other_layouts(self):
+        query = blobs(1)
+        crop = query[24:72, 24:72]  # half the query side, like a satellite tile inside a drone image
+        rotated = np.rot90(crop).copy()  # 90 degrees, one of the searched angles
+        base = LayoutBase(query, classes=[0, 1, 2], size=64, scales=(0.5,))
+        own = base.score(rotated)
+        others = [base.score(blobs(seed)[24:72, 24:72]) for seed in range(2, 8)]
+        self.assertGreater(own, 0.8)
+        self.assertGreater(own, max(others) + 0.2)
+
+    def test_degenerate_masks(self):
+        base = LayoutBase(np.zeros((32, 32), np.uint8), classes=[0, 1], size=32, unknown=0)
+        self.assertEqual(base.score(np.ones((32, 32), np.uint8)), 0.0)  # only unknown pixels in the query
+        single = LayoutBase(np.ones((32, 32), np.uint8), classes=[0, 1], size=32)
+        self.assertEqual(single.score(np.ones((32, 32), np.uint8)), 0.0)  # chance agreement is 1
+
+    def test_built_up_fraction(self):
+        self.assertAlmostEqual(built_up_fraction(quadrants(), [1, 2]), 0.5)
+        self.assertAlmostEqual(built_up_fraction(quadrants(), [1], unknown=0), 1 / 3)
 
 
 if __name__ == "__main__":

@@ -46,6 +46,18 @@ def gated_fusion(geometry, segmentation, weight, threshold):
     return np.where(confident[:, None], matcher, score_fusion(geometry, segmentation, weight))
 
 
+def evidence_fusion(geometry, segmentation, weight, threshold):
+    """Matcher ordering when the best candidate has at least ``threshold`` inliers.
+
+    Below it the matcher has no geometric evidence (a handful of inliers is noise for
+    every candidate), so the query is ranked by score fusion with segmentation weight
+    ``weight``; a large weight means segmentation alone.
+    """
+    weak = np.asarray(geometry, float).max(axis=1) < threshold
+    matcher = zscore_rows(np.log1p(np.asarray(geometry, float)))
+    return np.where(weak[:, None], score_fusion(geometry, segmentation, weight), matcher)
+
+
 # --- Learned fusion: conditional logit (softmax over each query's candidates) ----------
 
 FEATURES = ("z_log_inliers", "z_segmentation", "log_inliers_minus_best", "segmentation_minus_best",
@@ -119,16 +131,18 @@ def cross_fitted_logit(features, correct, fit_mask, l2=1.0, folds=5, seed=0):
     return scores, info
 
 
-def fusion_grid(alpha_values, weights, thresholds):
+def fusion_grid(alpha_values, weights, thresholds, evidence_thresholds=(), evidence_weights=()):
     """Named fusion variants (family, parameters, function) without the learned one."""
     grid = [("rank", {"alpha": a}, lambda g, s, a=a: rank_fusion(g, s, a)) for a in alpha_values]
     grid += [("zscore", {"weight": w}, lambda g, s, w=w: score_fusion(g, s, w)) for w in weights]
     grid += [("gated", {"weight": w, "threshold": t}, lambda g, s, w=w, t=t: gated_fusion(g, s, w, t))
              for w in weights for t in thresholds]
+    grid += [("evidence", {"weight": w, "inliers": t}, lambda g, s, w=w, t=t: evidence_fusion(g, s, w, t))
+             for w in evidence_weights for t in evidence_thresholds]
     return grid
 
 
 def variant_name(family, params):
-    labels = {"alpha": "α", "weight": "w", "threshold": "поріг", "l2": "L2"}
+    labels = {"alpha": "α", "weight": "w", "threshold": "поріг", "inliers": "мін. інлаєрів", "l2": "L2"}
     inside = ", ".join(f"{labels.get(k, k)}={v:g}" for k, v in params.items())
     return f"{family} ({inside})" if inside else family

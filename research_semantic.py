@@ -6,6 +6,7 @@ as returned by LoMa-R. Masks are label maps, usually downsampled to a fixed size
 """
 import cv2
 import numpy as np
+from scipy import fft
 
 SENTINEL = np.iinfo(np.uint16).max  # Marks pixels outside the warped query mask.
 
@@ -125,3 +126,109 @@ def class_ids(labels, names):
     """Ids of classes whose name matches any of ``names`` (case-insensitive)."""
     wanted = {n.strip().lower() for n in names}
     return sorted(int(i) for i, label in labels.items() if str(label).strip().lower() in wanted)
+
+
+# --- Segmentation-guided keypoint selection --------------------------------------------
+
+def prioritise_keypoints(keypoints, mask, unstable, k):
+    """Indices of ``k`` keypoints, preferring those outside ``unstable`` classes.
+
+    ``keypoints`` are normalised (x, y) in [-1, 1] in detector confidence order (as
+    returned by LoMa's detector for a larger pool). Stable keypoints keep their
+    confidence order and are taken first; unstable ones only fill the remaining budget,
+    so the matcher always sees ``min(k, len(keypoints))`` keypoints. Returned indices
+    are sorted, so with no unstable keypoints the result is exactly the top ``k``.
+    """
+    points = np.asarray(keypoints, dtype=float).reshape(-1, 2)
+    mh, mw = mask.shape
+    cols = np.clip(((points[:, 0] + 1) / 2 * mw).astype(int), 0, mw - 1)
+    rows = np.clip(((points[:, 1] + 1) / 2 * mh).astype(int), 0, mh - 1)
+    on_unstable = np.isin(mask[rows, cols], list(unstable))
+    order = np.concatenate([np.flatnonzero(~on_unstable), np.flatnonzero(on_unstable)])
+    chosen = np.sort(order[:k])
+    return chosen, int((~on_unstable[chosen]).sum())
+
+
+# --- Matcher-free layout comparison ----------------------------------------------------
+
+def _one_hot(mask, classes):
+    return np.stack([(mask == c) for c in classes]).astype(np.float32)
+
+
+def _rotations(mask, angles):
+    """Mask rotated by each angle on an expanded square canvas; outside pixels = SENTINEL."""
+    h, w = mask.shape
+    side = int(np.ceil(np.hypot(h, w)))
+    out = []
+    for angle in angles:
+        m = cv2.getRotationMatrix2D((w / 2, h / 2), float(angle), 1.0)
+        m[:, 2] += ((side - w) / 2, (side - h) / 2)
+        out.append(cv2.warpAffine(mask.astype(np.uint16), m, (side, side), flags=cv2.INTER_NEAREST,
+                                  borderMode=cv2.BORDER_CONSTANT, borderValue=int(SENTINEL)))
+    return np.stack(out)
+
+
+KAPPA_CEILING = 0.9  # Chance agreement above this is treated as 0.9 in the kappa denominator.
+
+
+class LayoutBase:
+    """Precomputed rotations and spectra of one query mask for :func:`layout_score`.
+
+    ``size`` is the side the query mask is resized to; candidates are compared at
+    ``scales`` (template side as a fraction of ``size``) and every angle.
+    """
+
+    def __init__(self, mask, classes, size=64, angles=range(0, 360, 30), scales=(0.35, 0.5, 0.7, 1.0),
+                 unknown=None, min_overlap=0.5):
+        self.classes = [c for c in classes if c != unknown]
+        self.unknown, self.min_overlap, self.size = unknown, min_overlap, size
+        self.scales = tuple(scales)
+        small = cv2.resize(np.asarray(mask).astype(np.uint16), (size, size), interpolation=cv2.INTER_NEAREST)
+        rotated = _rotations(small, angles)                     # (R, S, S)
+        self.fft_size = fft.next_fast_len(rotated.shape[-1] + size, real=True)
+        onehot = np.stack([_one_hot(r, self.classes) for r in rotated])  # (R, K, S, S); outside/unknown are all-zero
+        shape = (self.fft_size, self.fft_size)
+        self.spectrum = fft.rfft2(onehot, s=shape, workers=-1)
+        self.known_spectrum = fft.rfft2(onehot.sum(1), s=shape)
+
+    def score(self, mask):
+        """Best Cohen's kappa of class agreement over all placements (0 without evidence).
+
+        Chance agreement is local: the query's class mix under the template weighted by
+        the template's class fractions, so a uniform template parked on a uniform query
+        region scores 0, not 1. The denominator is floored at ``1 - KAPPA_CEILING`` to
+        avoid amplifying noise where both sides are almost one class.
+        """
+        if not self.classes:
+            return 0.0
+        best = None
+        shape = (self.fft_size, self.fft_size)
+        for scale in self.scales:
+            side = max(4, int(round(scale * self.size)))
+            template = cv2.resize(np.asarray(mask).astype(np.uint16), (side, side), interpolation=cv2.INTER_NEAREST)
+            onehot = _one_hot(template, self.classes)
+            known = onehot.sum()
+            if known == 0:
+                continue
+            fractions = onehot.sum((1, 2)) / known
+            spectrum = np.conj(fft.rfft2(onehot, s=shape))
+            known_spectrum = spectrum.sum(0)
+            agree = fft.irfft2((self.spectrum * spectrum[None]).sum(1), s=shape, workers=-1)
+            overlap = fft.irfft2(self.known_spectrum * known_spectrum[None], s=shape, workers=-1)
+            chance = fft.irfft2(np.tensordot(self.spectrum, fractions, axes=([1], [0])) * known_spectrum[None], s=shape, workers=-1)
+            valid = overlap >= self.min_overlap * known - 0.5
+            if not valid.any():
+                continue
+            observed = np.clip(agree[valid] / overlap[valid], 0, 1)
+            expected = np.clip(chance[valid] / overlap[valid], 0, 1)
+            kappa = (observed - expected) / np.maximum(1 - expected, 1 - KAPPA_CEILING)
+            value = float(kappa.max())
+            best = value if best is None else max(best, value)
+        return 0.0 if best is None else best
+
+
+def built_up_fraction(mask, ids, unknown=None):
+    """Fraction of known pixels labelled with any of ``ids`` (e.g. buildings and roads)."""
+    mask = np.asarray(mask)
+    known = mask != unknown if unknown is not None else np.ones(mask.shape, bool)
+    return float(np.isin(mask[known], list(ids)).mean()) if known.any() else 0.0

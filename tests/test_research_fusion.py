@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 from scipy.optimize import check_grad
 
-from research_fusion import (confidence_ratio, cross_fitted_logit, fit_conditional_logit, fusion_features, fusion_grid,
+from research_fusion import (confidence_ratio, cross_fitted_logit, evidence_fusion, fit_conditional_logit, fusion_features, fusion_grid,
                              gated_fusion, logit_fusion, rank_fusion, score_fusion, variant_name,
                              zscore_rows)
 
@@ -32,6 +32,15 @@ class FusionTests(unittest.TestCase):
         self.assertAlmostEqual(ratio[0], 101 / 11)
         gated = gated_fusion(self.geo, self.seg, 10.0, threshold=2.0)
         self.assertEqual(gated.argmax(1).tolist(), [0, 2])  # query 0 is confident, query 1 is not
+
+    def test_evidence_gate(self):
+        # Query 0 has 100 inliers (kept), query 1 at most 6 (segmentation decides).
+        fused = evidence_fusion(self.geo, self.seg, 100.0, threshold=10)
+        self.assertEqual(fused.argmax(1).tolist(), [0, 2])
+        self.assertEqual(evidence_fusion(self.geo, self.seg, 100.0, threshold=5).argmax(1).tolist(), [0, 0])
+        grid = fusion_grid((), (), (), evidence_thresholds=(10,), evidence_weights=(1.0, 2.0))
+        self.assertEqual([f for f, _, _ in grid], ["evidence", "evidence"])
+        self.assertEqual(variant_name("evidence", grid[0][1]), "evidence (w=1, мін. інлаєрів=10)")
 
     def test_grid_and_names(self):
         grid = fusion_grid((0.1,), (0.5, 1.0), (2.0,))

@@ -19,7 +19,8 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404"
 MAX_RATE = 0.50
-MAX_SECONDS = 4 * 60 * 60  # Up to $2 compute at MAX_RATE, excluding storage.
+MAX_SECONDS = 4 * 60 * 60  # Default rental cap: up to $2 compute at MAX_RATE, excluding storage.
+MAX_HOURS_LIMIT = 6  # --max-hours upper bound: up to $3 compute at MAX_RATE.
 CLEANUP_SECONDS = 120
 POLL = 2
 SSH_STARTUP_SECONDS = 180
@@ -257,6 +258,7 @@ def parse_sam3_classes(value):
 
 
 def main():
+    global MAX_SECONDS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default="https://github.com/neskhodovskiy/cv-dt-01.git")
     parser.add_argument("--branch", default="develop")
@@ -276,7 +278,12 @@ def main():
     parser.add_argument("--ssh-key", type=Path, help="Local SSH private key corresponding to the public key registered in RunPod")
     parser.add_argument("--volume-name", default=VOLUME_NAME, help="Persistent network volume name (reused by name)")
     parser.add_argument("--volume-size", type=int, default=VOLUME_SIZE_GB, help="New volume size in GB (existing volume is not resized)")
+    parser.add_argument("--max-hours", type=float, default=MAX_SECONDS / 3600,
+                        help=f"Maximum rental time in hours, 0.5 to {MAX_HOURS_LIMIT} (default %(default)g)")
     args = parser.parse_args()
+    if not 0.5 <= args.max_hours <= MAX_HOURS_LIMIT:
+        parser.error(f"--max-hours must be between 0.5 and {MAX_HOURS_LIMIT}")
+    MAX_SECONDS = int(args.max_hours * 3600)
     if not os.environ.get("RUNPOD_API_KEY"):
         parser.error("Set RUNPOD_API_KEY in the environment")
     # Keep the Hugging Face token out of unrelated local subprocess environments.

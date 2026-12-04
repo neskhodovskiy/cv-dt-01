@@ -215,7 +215,9 @@ class LayoutBase:
             known_spectrum = spectrum.sum(0)
             agree = fft.irfft2((self.spectrum * spectrum[None]).sum(1), s=shape)
             overlap = fft.irfft2(self.known_spectrum * known_spectrum[None], s=shape)
-            chance = fft.irfft2(np.tensordot(self.spectrum, fractions, axes=([1], [0])) * known_spectrum[None], s=shape)
+            # einsum (not tensordot): tensordot calls multithreaded BLAS, which oversubscribes shared pods.
+            mixed = np.einsum("rkhw,k->rhw", self.spectrum, fractions.astype(self.spectrum.real.dtype))
+            chance = fft.irfft2(mixed * known_spectrum[None], s=shape)
             # At least one overlapping pixel: tiny masks would otherwise admit empty placements (0 / 0).
             valid = overlap >= max(self.min_overlap * known, 1) - 0.5
             if not valid.any():

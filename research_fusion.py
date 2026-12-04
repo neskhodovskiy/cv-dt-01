@@ -58,6 +58,22 @@ def evidence_fusion(geometry, segmentation, weight, threshold):
     return np.where(weak[:, None], score_fusion(geometry, segmentation, weight), matcher)
 
 
+def calibrated_threshold(reference_best, target_best, reference_threshold):
+    """Inlier threshold for another matcher that marks the same share of queries as weak.
+
+    ``reference_best`` and ``target_best`` are each query's best inlier count for the
+    reference matcher and the target matcher. Inlier counts of different matchers are on
+    different scales, so the reference threshold is transferred by quantile: the result
+    is the integer threshold whose weak share (best < threshold) is closest to the
+    reference's; ties go to the lower threshold. Correctness is never used.
+    """
+    reference_best, target_best = np.asarray(reference_best, float), np.asarray(target_best, float)
+    share = float(np.mean(reference_best < reference_threshold))
+    options = np.arange(1, int(target_best.max()) + 2)
+    shares = np.array([np.mean(target_best < t) for t in options])
+    return int(options[np.argmin(np.abs(shares - share))]), share
+
+
 # --- Learned fusion: conditional logit (softmax over each query's candidates) ----------
 
 FEATURES = ("z_log_inliers", "z_segmentation", "log_inliers_minus_best", "segmentation_minus_best",

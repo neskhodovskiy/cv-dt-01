@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 from scipy.optimize import check_grad
 
-from research_fusion import (confidence_ratio, cross_fitted_logit, evidence_fusion, fit_conditional_logit, fusion_features, fusion_grid,
+from research_fusion import (calibrated_threshold, confidence_ratio, cross_fitted_logit, evidence_fusion, fit_conditional_logit, fusion_features, fusion_grid,
                              gated_fusion, logit_fusion, rank_fusion, score_fusion, variant_name,
                              zscore_rows)
 
@@ -41,6 +41,14 @@ class FusionTests(unittest.TestCase):
         grid = fusion_grid((), (), (), evidence_thresholds=(10,), evidence_weights=(1.0, 2.0))
         self.assertEqual([f for f, _, _ in grid], ["evidence", "evidence"])
         self.assertEqual(variant_name("evidence", grid[0][1]), "evidence (w=1, мін. інлаєрів=10)")
+
+    def test_calibrated_threshold(self):
+        reference = np.array([3, 5, 8, 12, 20, 40, 60, 90, 150, 300])  # 3 of 10 below 10
+        threshold, share = calibrated_threshold(reference, reference * 10, 10)
+        self.assertAlmostEqual(share, 0.3)
+        self.assertTrue(81 <= threshold <= 120)  # same 30% weak share on the 10x scale
+        self.assertAlmostEqual(np.mean(reference * 10 < threshold), 0.3)
+        self.assertEqual(calibrated_threshold(reference, reference, 10)[0], 9)  # lowest threshold with the same share
 
     def test_grid_and_names(self):
         grid = fusion_grid((0.1,), (0.5, 1.0), (2.0,))

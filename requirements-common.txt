@@ -9,6 +9,7 @@ tqdm==4.67.1
 matplotlib==3.9.4
 kornia==0.8.3
 lomatch==1.2.0
+git+https://github.com/cvg/LightGlue.git@5a650c444718caffc2669dc0094cde908f42dd73
 ipykernel==6.29.5
 ipython==8.32.0
 Jinja2==3.1.6

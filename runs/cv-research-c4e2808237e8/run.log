@@ -1,2027 +1,0 @@
-Persistent caches: HF_HOME=/workspace/cache/huggingface TORCH_HOME=/workspace/cache/torch PIP_CACHE_DIR=/workspace/cache/pip
-Research result cache: /workspace/cache/research-results
-Preparing dataset
-Using cached dataset: /workspace/cache/datasets/e7c87a24b3ed47372b0769c7a9dc5ebd5106ff4a8eaca4d2aa1d556a4ad509c0/uavisloc_rgb_512_386.zip
-Dataset prepared: 4246 PNG files
-Requirement already satisfied: pip in ./.runpod-venv/lib/python3.12/site-packages (24.0)
-Collecting pip
-  Using cached pip-26.3-py3-none-any.whl.metadata (4.6 kB)
-Using cached pip-26.3-py3-none-any.whl (2.0 MB)
-Installing collected packages: pip
-  Attempting uninstall: pip
-    Found existing installation: pip 24.0
-    Uninstalling pip-24.0:
-      Successfully uninstalled pip-24.0
-Successfully installed pip-26.3
-Looking in indexes: https://pypi.org/simple, https://download.pytorch.org/whl/cu129
-Collecting nbclient==0.10.2
-  Using cached nbclient-0.10.2-py3-none-any.whl.metadata (8.3 kB)
-Collecting nbformat==5.10.4
-  Using cached nbformat-5.10.4-py3-none-any.whl.metadata (3.6 kB)
-Collecting numpy==2.2.6 (from -r /tmp/research/requirements-common.txt (line 2))
-  Using cached numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)
-Collecting scipy==1.13.1 (from -r /tmp/research/requirements-common.txt (line 3))
-  Using cached scipy-1.13.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (60 kB)
-Collecting pillow==12.0.0 (from -r /tmp/research/requirements-common.txt (line 4))
-  Using cached pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
-Collecting rasterio==1.4.3 (from -r /tmp/research/requirements-common.txt (line 5))
-  Using cached rasterio-1.4.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.1 kB)
-Collecting opencv-python==4.12.0.88 (from -r /tmp/research/requirements-common.txt (line 6))
-  Using cached opencv_python-4.12.0.88-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (19 kB)
-Collecting pandas==2.2.3 (from -r /tmp/research/requirements-common.txt (line 7))
-  Using cached pandas-2.2.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (89 kB)
-Collecting tqdm==4.67.1 (from -r /tmp/research/requirements-common.txt (line 8))
-  Using cached tqdm-4.67.1-py3-none-any.whl.metadata (57 kB)
-Collecting matplotlib==3.9.4 (from -r /tmp/research/requirements-common.txt (line 9))
-  Using cached matplotlib-3.9.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
-Collecting kornia==0.8.3 (from -r /tmp/research/requirements-common.txt (line 10))
-  Using cached kornia-0.8.3-py3-none-any.whl.metadata (22 kB)
-Collecting lomatch==1.2.0 (from -r /tmp/research/requirements-common.txt (line 11))
-  Using cached lomatch-1.2.0-py3-none-any.whl.metadata (12 kB)
-Collecting ipykernel==6.29.5 (from -r /tmp/research/requirements-common.txt (line 12))
-  Using cached ipykernel-6.29.5-py3-none-any.whl.metadata (6.3 kB)
-Collecting ipython==8.32.0 (from -r /tmp/research/requirements-common.txt (line 13))
-  Using cached ipython-8.32.0-py3-none-any.whl.metadata (5.0 kB)
-Collecting Jinja2==3.1.6 (from -r /tmp/research/requirements-common.txt (line 14))
-  Using cached jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
-Collecting torch==2.8.0+cu129 (from -r requirements-runpod.txt (line 5))
-  Using cached torch-2.8.0%2Bcu129-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (30 kB)
-Collecting torchvision==0.23.0+cu129 (from -r requirements-runpod.txt (line 6))
-  Using cached torchvision-0.23.0%2Bcu129-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (6.1 kB)
-Collecting transformers==5.6.1 (from -r requirements-runpod.txt (line 8))
-  Using cached transformers-5.6.1-py3-none-any.whl.metadata (33 kB)
-Collecting jupyter-client>=6.1.12 (from nbclient==0.10.2)
-  Using cached jupyter_client-8.10.0-py3-none-any.whl.metadata (8.5 kB)
-Collecting jupyter-core!=5.0.*,>=4.12 (from nbclient==0.10.2)
-  Using cached jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
-Collecting traitlets>=5.4 (from nbclient==0.10.2)
-  Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
-Collecting fastjsonschema>=2.15 (from nbformat==5.10.4)
-  Using cached fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
-Collecting jsonschema>=2.6 (from nbformat==5.10.4)
-  Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
-Collecting affine (from rasterio==1.4.3->-r /tmp/research/requirements-common.txt (line 5))
-  Using cached affine-3.0.1-py3-none-any.whl.metadata (4.5 kB)
-Collecting attrs (from rasterio==1.4.3->-r /tmp/research/requirements-common.txt (line 5))
-  Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
-Collecting certifi (from rasterio==1.4.3->-r /tmp/research/requirements-common.txt (line 5))
-  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
-Collecting click>=4.0 (from rasterio==1.4.3->-r /tmp/research/requirements-common.txt (line 5))
-  Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
-Collecting cligj>=0.5 (from rasterio==1.4.3->-r /tmp/research/requirements-common.txt (line 5))
-  Using cached cligj-0.7.2-py3-none-any.whl.metadata (5.0 kB)
-Collecting click-plugins (from rasterio==1.4.3->-r /tmp/research/requirements-common.txt (line 5))
-  Using cached click_plugins-1.1.1.2-py2.py3-none-any.whl.metadata (6.5 kB)
-Collecting pyparsing (from rasterio==1.4.3->-r /tmp/research/requirements-common.txt (line 5))
-  Using cached pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
-Collecting python-dateutil>=2.8.2 (from pandas==2.2.3->-r /tmp/research/requirements-common.txt (line 7))
-  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
-Collecting pytz>=2020.1 (from pandas==2.2.3->-r /tmp/research/requirements-common.txt (line 7))
-  Using cached pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
-Collecting tzdata>=2022.7 (from pandas==2.2.3->-r /tmp/research/requirements-common.txt (line 7))
-  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
-Collecting contourpy>=1.0.1 (from matplotlib==3.9.4->-r /tmp/research/requirements-common.txt (line 9))
-  Using cached contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
-Collecting cycler>=0.10 (from matplotlib==3.9.4->-r /tmp/research/requirements-common.txt (line 9))
-  Using cached cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
-Collecting fonttools>=4.22.0 (from matplotlib==3.9.4->-r /tmp/research/requirements-common.txt (line 9))
-  Using cached fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
-Collecting kiwisolver>=1.3.1 (from matplotlib==3.9.4->-r /tmp/research/requirements-common.txt (line 9))
-  Using cached kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
-Collecting packaging>=20.0 (from matplotlib==3.9.4->-r /tmp/research/requirements-common.txt (line 9))
-  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
-Collecting kornia-rs>=0.1.9 (from kornia==0.8.3->-r /tmp/research/requirements-common.txt (line 10))
-  Using cached kornia_rs-0.2.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (19 kB)
-Collecting einops>=0.8.1 (from lomatch==1.2.0->-r /tmp/research/requirements-common.txt (line 11))
-  Using cached einops-0.8.2-py3-none-any.whl.metadata (13 kB)
-Collecting tyro (from lomatch==1.2.0->-r /tmp/research/requirements-common.txt (line 11))
-  Using cached tyro-1.0.17-py3-none-any.whl.metadata (12 kB)
-Collecting comm>=0.1.1 (from ipykernel==6.29.5->-r /tmp/research/requirements-common.txt (line 12))
-  Using cached comm-0.2.3-py3-none-any.whl.metadata (3.7 kB)
-Collecting debugpy>=1.6.5 (from ipykernel==6.29.5->-r /tmp/research/requirements-common.txt (line 12))
-  Using cached debugpy-1.8.22-cp312-cp312-manylinux_2_34_x86_64.whl.metadata (1.4 kB)
-Collecting matplotlib-inline>=0.1 (from ipykernel==6.29.5->-r /tmp/research/requirements-common.txt (line 12))
-  Using cached matplotlib_inline-0.2.2-py3-none-any.whl.metadata (2.4 kB)
-Collecting nest-asyncio (from ipykernel==6.29.5->-r /tmp/research/requirements-common.txt (line 12))
-  Using cached nest_asyncio-1.6.0-py3-none-any.whl.metadata (2.8 kB)
-Collecting psutil (from ipykernel==6.29.5->-r /tmp/research/requirements-common.txt (line 12))
-  Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
-Collecting pyzmq>=24 (from ipykernel==6.29.5->-r /tmp/research/requirements-common.txt (line 12))
-  Using cached pyzmq-27.3.0-cp312-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
-Collecting tornado>=6.1 (from ipykernel==6.29.5->-r /tmp/research/requirements-common.txt (line 12))
-  Downloading tornado-6.6.2-cp311-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (2.6 kB)
-Collecting decorator (from ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached decorator-5.3.2-py3-none-any.whl.metadata (4.1 kB)
-Collecting jedi>=0.16 (from ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached jedi-0.20.1-py2.py3-none-any.whl.metadata (23 kB)
-Collecting pexpect>4.3 (from ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached pexpect-4.9.0-py2.py3-none-any.whl.metadata (2.5 kB)
-Collecting prompt_toolkit<3.1.0,>=3.0.41 (from ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached prompt_toolkit-3.0.53-py3-none-any.whl.metadata (6.4 kB)
-Collecting pygments>=2.4.0 (from ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
-Collecting stack_data (from ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached stack_data-0.6.3-py3-none-any.whl.metadata (18 kB)
-Collecting MarkupSafe>=2.0 (from Jinja2==3.1.6->-r /tmp/research/requirements-common.txt (line 14))
-  Using cached markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
-Collecting filelock (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Using cached filelock-4.3.2-py3-none-any.whl.metadata (2.3 kB)
-Collecting typing-extensions>=4.10.0 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
-Collecting setuptools (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Using cached setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
-Collecting sympy>=1.13.3 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Using cached sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
-Collecting networkx (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Using cached networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
-Collecting fsspec (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Using cached fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
-Collecting nvidia-cuda-nvrtc-cu12==12.9.86 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (89.6 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.6/89.6 MB 69.5 MB/s  0:00:01
-Collecting nvidia-cuda-runtime-cu12==12.9.79 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cuda_runtime_cu12-12.9.79-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.5 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 74.9 MB/s  0:00:00
-Collecting nvidia-cuda-cupti-cu12==12.9.79 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cuda_cupti_cu12-12.9.79-py3-none-manylinux_2_25_x86_64.whl (10.8 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.8/10.8 MB 66.3 MB/s  0:00:00
-Collecting nvidia-cudnn-cu12==9.10.2.21 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_x86_64.whl (706.8 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 706.8/706.8 MB 84.5 MB/s  0:00:07
-Collecting nvidia-cublas-cu12==12.9.1.4 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cublas_cu12-12.9.1.4-py3-none-manylinux_2_27_x86_64.whl (581.2 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 581.2/581.2 MB 80.1 MB/s  0:00:07
-Collecting nvidia-cufft-cu12==11.4.1.4 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cufft_cu12-11.4.1.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (200.9 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 200.9/200.9 MB 80.8 MB/s  0:00:02
-Collecting nvidia-curand-cu12==10.3.10.19 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_curand_cu12-10.3.10.19-py3-none-manylinux_2_27_x86_64.whl (68.3 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 68.3/68.3 MB 73.1 MB/s  0:00:00
-Collecting nvidia-cusolver-cu12==11.7.5.82 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cusolver_cu12-11.7.5.82-py3-none-manylinux_2_27_x86_64.whl (338.1 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 338.1/338.1 MB 73.6 MB/s  0:00:04
-Collecting nvidia-cusparse-cu12==12.5.10.65 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cusparse_cu12-12.5.10.65-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (366.5 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 366.5/366.5 MB 77.4 MB/s  0:00:04
-Collecting nvidia-cusparselt-cu12==0.7.1 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl (287.2 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 287.2/287.2 MB 94.0 MB/s  0:00:03
-Collecting nvidia-nccl-cu12==2.27.3 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_nccl_cu12-2.27.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (322.4 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 322.4/322.4 MB 82.2 MB/s  0:00:03
-Collecting nvidia-nvtx-cu12==12.9.79 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_nvtx_cu12-12.9.79-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (85 kB)
-Collecting nvidia-nvjitlink-cu12==12.9.86 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_nvjitlink_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (39.7 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 39.7/39.7 MB 85.3 MB/s  0:00:00
-Collecting nvidia-cufile-cu12==1.14.1.1 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Downloading nvidia_cufile_cu12-1.14.1.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.2 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 141.8 MB/s  0:00:00
-Collecting triton==3.4.0 (from torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Using cached triton-3.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (1.7 kB)
-Collecting huggingface-hub<2.0,>=1.5.0 (from transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached huggingface_hub-1.33.0-py3-none-any.whl.metadata (16 kB)
-Collecting pyyaml>=5.1 (from transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
-Collecting regex>=2025.10.22 (from transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Downloading regex-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
-Collecting tokenizers<=0.23.0,>=0.22.0 (from transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
-Collecting typer (from transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached typer-0.29.3-py3-none-any.whl.metadata (16 kB)
-Collecting safetensors>=0.4.3 (from transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
-Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface-hub<2.0,>=1.5.0->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
-Collecting httpx<1,>=0.23.0 (from huggingface-hub<2.0,>=1.5.0->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
-Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub<2.0,>=1.5.0->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
-Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub<2.0,>=1.5.0->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
-Collecting idna (from httpx<1,>=0.23.0->huggingface-hub<2.0,>=1.5.0->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached idna-3.20-py3-none-any.whl.metadata (7.2 kB)
-Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub<2.0,>=1.5.0->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
-Collecting wcwidth>=0.1.4 (from prompt_toolkit<3.1.0,>=3.0.41->ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (26 kB)
-Collecting parso<0.9.0,>=0.8.7 (from jedi>=0.16->ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached parso-0.8.7-py2.py3-none-any.whl.metadata (8.2 kB)
-Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=2.6->nbformat==5.10.4)
-  Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
-Collecting referencing>=0.28.4 (from jsonschema>=2.6->nbformat==5.10.4)
-  Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
-Collecting rpds-py>=0.25.0 (from jsonschema>=2.6->nbformat==5.10.4)
-  Using cached rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
-Collecting platformdirs>=2.5 (from jupyter-core!=5.0.*,>=4.12->nbclient==0.10.2)
-  Using cached platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
-Collecting ptyprocess>=0.5 (from pexpect>4.3->ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached ptyprocess-0.7.0-py2.py3-none-any.whl.metadata (1.3 kB)
-Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.8.0+cu129->-r requirements-runpod.txt (line 5))
-  Using cached mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
-Collecting executing>=1.2.0 (from stack_data->ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached executing-2.3.0-py3-none-any.whl.metadata (9.1 kB)
-Collecting asttokens>=2.1.0 (from stack_data->ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached asttokens-3.0.2-py3-none-any.whl.metadata (5.7 kB)
-Collecting pure-eval (from stack_data->ipython==8.32.0->-r /tmp/research/requirements-common.txt (line 13))
-  Using cached pure_eval-0.2.4-py3-none-any.whl.metadata (6.4 kB)
-Collecting pydantic>=2.5.3 (from typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
-Collecting shellingham>=1.3.0 (from typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
-Collecting rich>=13.8.0 (from typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached rich-15.0.0-py3-none-any.whl.metadata (18 kB)
-Collecting annotated-doc>=0.0.2 (from typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
-Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
-Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
-Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
-Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
-Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers==5.6.1->-r requirements-runpod.txt (line 8))
-  Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
-Collecting docstring-parser>=0.16 (from tyro->lomatch==1.2.0->-r /tmp/research/requirements-common.txt (line 11))
-  Using cached docstring_parser-0.18.0-py3-none-any.whl.metadata (3.5 kB)
-Collecting typeguard>=4.0.0 (from tyro->lomatch==1.2.0->-r /tmp/research/requirements-common.txt (line 11))
-  Using cached typeguard-4.6.1-py3-none-any.whl.metadata (3.8 kB)
-Using cached nbclient-0.10.2-py3-none-any.whl (25 kB)
-Using cached nbformat-5.10.4-py3-none-any.whl (78 kB)
-Using cached numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.5 MB)
-Using cached scipy-1.13.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (38.2 MB)
-Using cached pillow-12.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.0 MB)
-Using cached rasterio-1.4.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (22.3 MB)
-Using cached opencv_python-4.12.0.88-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (67.0 MB)
-Using cached pandas-2.2.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (12.7 MB)
-Using cached tqdm-4.67.1-py3-none-any.whl (78 kB)
-Using cached matplotlib-3.9.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (8.3 MB)
-Using cached kornia-0.8.3-py3-none-any.whl (1.2 MB)
-Using cached lomatch-1.2.0-py3-none-any.whl (81 kB)
-Using cached ipykernel-6.29.5-py3-none-any.whl (117 kB)
-Using cached ipython-8.32.0-py3-none-any.whl (825 kB)
-Using cached jinja2-3.1.6-py3-none-any.whl (134 kB)
-Using cached torch-2.8.0%2Bcu129-cp312-cp312-manylinux_2_28_x86_64.whl (1240.3 MB)
-Using cached torchvision-0.23.0%2Bcu129-cp312-cp312-manylinux_2_28_x86_64.whl (9.2 MB)
-Using cached transformers-5.6.1-py3-none-any.whl (10.4 MB)
-Using cached triton-3.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (155.6 MB)
-Using cached huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
-Using cached click-8.5.1-py3-none-any.whl (126 kB)
-Using cached hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
-Using cached httpx-0.29.0-py3-none-any.whl (73 kB)
-Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
-Using cached prompt_toolkit-3.0.53-py3-none-any.whl (392 kB)
-Using cached tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
-Using cached cligj-0.7.2-py3-none-any.whl (7.1 kB)
-Using cached comm-0.2.3-py3-none-any.whl (7.3 kB)
-Using cached contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
-Using cached cycler-0.12.1-py3-none-any.whl (8.3 kB)
-Using cached debugpy-1.8.22-cp312-cp312-manylinux_2_34_x86_64.whl (4.0 MB)
-Using cached einops-0.8.2-py3-none-any.whl (65 kB)
-Using cached fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
-Using cached filelock-4.3.2-py3-none-any.whl (244 kB)
-Using cached fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
-Using cached fsspec-2026.9.0-py3-none-any.whl (221 kB)
-Using cached h11-0.16.0-py3-none-any.whl (37 kB)
-Using cached jedi-0.20.1-py2.py3-none-any.whl (4.9 MB)
-Using cached parso-0.8.7-py2.py3-none-any.whl (107 kB)
-Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
-Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
-Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
-Using cached jupyter_client-8.10.0-py3-none-any.whl (110 kB)
-Using cached jupyter_core-5.9.1-py3-none-any.whl (29 kB)
-Using cached kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
-Using cached kornia_rs-0.2.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (5.3 MB)
-Using cached markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
-Using cached matplotlib_inline-0.2.2-py3-none-any.whl (9.5 kB)
-Using cached packaging-26.4-py3-none-any.whl (140 kB)
-Using cached pexpect-4.9.0-py2.py3-none-any.whl (63 kB)
-Using cached platformdirs-4.14.9-py3-none-any.whl (94 kB)
-Using cached ptyprocess-0.7.0-py2.py3-none-any.whl (13 kB)
-Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
-Using cached pyparsing-3.3.3-py3-none-any.whl (126 kB)
-Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
-Using cached pytz-2026.6-py2.py3-none-any.whl (506 kB)
-Using cached pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
-Using cached pyzmq-27.3.0-cp312-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (855 kB)
-Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
-Downloading regex-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (821 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 821.9/821.9 kB 4.6 MB/s  0:00:00
-Using cached rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
-Using cached safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
-Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)
-Using cached sympy-1.14.0-py3-none-any.whl (6.3 MB)
-Using cached mpmath-1.3.0-py3-none-any.whl (536 kB)
-Downloading tornado-6.6.2-cp311-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (542 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 542.5/542.5 kB 3.0 MB/s  0:00:00
-Using cached traitlets-5.16.1-py3-none-any.whl (86 kB)
-Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
-Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
-Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (827 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 827.3/827.3 kB 9.5 MB/s  0:00:00
-Using cached affine-3.0.1-py3-none-any.whl (10 kB)
-Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
-Using cached idna-3.20-py3-none-any.whl (69 kB)
-Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
-Using cached click_plugins-1.1.1.2-py2.py3-none-any.whl (11 kB)
-Using cached decorator-5.3.2-py3-none-any.whl (11 kB)
-Using cached nest_asyncio-1.6.0-py3-none-any.whl (5.2 kB)
-Using cached networkx-3.7-py3-none-any.whl (2.1 MB)
-Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
-Using cached stack_data-0.6.3-py3-none-any.whl (24 kB)
-Using cached asttokens-3.0.2-py3-none-any.whl (28 kB)
-Using cached executing-2.3.0-py3-none-any.whl (29 kB)
-Using cached pure_eval-0.2.4-py3-none-any.whl (11 kB)
-Using cached typer-0.29.3-py3-none-any.whl (121 kB)
-Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
-Using cached pydantic-2.14.4-py3-none-any.whl (494 kB)
-Using cached pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
-Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
-Using cached rich-15.0.0-py3-none-any.whl (310 kB)
-Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
-Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
-Using cached shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
-Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
-Using cached tyro-1.0.17-py3-none-any.whl (217 kB)
-Using cached docstring_parser-0.18.0-py3-none-any.whl (22 kB)
-Using cached typeguard-4.6.1-py3-none-any.whl (37 kB)
-Installing collected packages: pytz, pure-eval, ptyprocess, nvidia-cusparselt-cu12, mpmath, wcwidth, tzdata, typing-extensions, traitlets, tqdm, tornado, sympy, shellingham, setuptools, safetensors, rpds-py, regex, pyzmq, pyyaml, pyparsing, pygments, psutil, platformdirs, pillow, pexpect, parso, packaging, nvidia-nvtx-cu12, nvidia-nvjitlink-cu12, nvidia-nccl-cu12, nvidia-curand-cu12, nvidia-cufile-cu12, nvidia-cuda-runtime-cu12, nvidia-cuda-nvrtc-cu12, nvidia-cuda-cupti-cu12, nvidia-cublas-cu12, numpy, networkx, nest-asyncio, mdurl, MarkupSafe, kornia-rs, kiwisolver, idna, hf-xet, h11, fsspec, fonttools, filelock, fastjsonschema, executing, einops, docstring-parser, decorator, debugpy, cycler, comm, click, certifi, attrs, asttokens, annotated-types, annotated-doc, typing-inspection, typeguard, triton, stack_data, scipy, referencing, python-dateutil, pydantic-core, prompt_toolkit, opencv-python, nvidia-cusparse-cu12, nvidia-cufft-cu12, nvidia-cudnn-cu12, matplotlib-inline, markdown-it-py, jupyter-core, Jinja2, jedi, httpcore, contourpy, cligj, click-plugins, anyio, affine, tyro, rich, rasterio, pydantic, pandas, nvidia-cusolver-cu12, matplotlib, jupyter-client, jsonschema-specifications, ipython, httpx, typer, torch, jsonschema, ipykernel, huggingface-hub, torchvision, tokenizers, nbformat, kornia, transformers, nbclient, lomatch
-
-Successfully installed Jinja2-3.1.6 MarkupSafe-3.0.4 affine-3.0.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 asttokens-3.0.2 attrs-26.1.0 certifi-2026.11.20 click-8.5.1 click-plugins-1.1.1.2 cligj-0.7.2 comm-0.2.3 contourpy-1.4.0 cycler-0.12.1 debugpy-1.8.22 decorator-5.3.2 docstring-parser-0.18.0 einops-0.8.2 executing-2.3.0 fastjsonschema-2.22.3 filelock-4.3.2 fonttools-4.69.1 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.33.0 idna-3.20 ipykernel-6.29.5 ipython-8.32.0 jedi-0.20.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-client-8.10.0 jupyter-core-5.9.1 kiwisolver-1.5.1 kornia-0.8.3 kornia-rs-0.2.0 lomatch-1.2.0 markdown-it-py-4.3.0 matplotlib-3.9.4 matplotlib-inline-0.2.2 mdurl-0.1.2 mpmath-1.3.0 nbclient-0.10.2 nbformat-5.10.4 nest-asyncio-1.6.0 networkx-3.7 numpy-2.2.6 nvidia-cublas-cu12-12.9.1.4 nvidia-cuda-cupti-cu12-12.9.79 nvidia-cuda-nvrtc-cu12-12.9.86 nvidia-cuda-runtime-cu12-12.9.79 nvidia-cudnn-cu12-9.10.2.21 nvidia-cufft-cu12-11.4.1.4 nvidia-cufile-cu12-1.14.1.1 nvidia-curand-cu12-10.3.10.19 nvidia-cusolver-cu12-11.7.5.82 nvidia-cusparse-cu12-12.5.10.65 nvidia-cusparselt-cu12-0.7.1 nvidia-nccl-cu12-2.27.3 nvidia-nvjitlink-cu12-12.9.86 nvidia-nvtx-cu12-12.9.79 opencv-python-4.12.0.88 packaging-26.4 pandas-2.2.3 parso-0.8.7 pexpect-4.9.0 pillow-12.0.0 platformdirs-4.14.9 prompt_toolkit-3.0.53 psutil-7.2.2 ptyprocess-0.7.0 pure-eval-0.2.4 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pyparsing-3.3.3 python-dateutil-4.0.0 pytz-2026.6 pyyaml-6.0.4 pyzmq-27.3.0 rasterio-1.4.3 referencing-0.37.0 regex-2026.12.2 rich-15.0.0 rpds-py-2026.9.1 safetensors-0.8.0 scipy-1.13.1 setuptools-84.2.1 shellingham-1.5.4 stack_data-0.6.3 sympy-1.14.0 tokenizers-0.22.2 torch-2.8.0+cu129 torchvision-0.23.0+cu129 tornado-6.6.2 tqdm-4.67.1 traitlets-5.16.1 transformers-5.6.1 triton-3.4.0 typeguard-4.6.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 tyro-1.0.17 tzdata-2026.6 wcwidth-0.9.6
-No broken requirements found.
-Installed kernelspec research in /tmp/research/.runpod-venv/share/jupyter/kernels/research
-GPU: NVIDIA RTX 4000 Ada Generation
-START 0 cell-00 at=2026-12-03T16:18:23.553+00:00
-START 1 cell-01 at=2026-12-03T16:18:23.553+00:00
-START 2 117d256fbc9eb5aa at=2026-12-03T16:18:23.553+00:00
-DONE 2 ok at=2026-12-03T16:18:23.593+00:00 elapsed_s=0.040
-START 3 cell-04 at=2026-12-03T16:18:23.602+00:00
-START 4 cell-06 at=2026-12-03T16:18:23.602+00:00
-START 5 58204abf31bc0ce0 at=2026-12-03T16:18:23.602+00:00
-DONE 5 ok at=2026-12-03T16:18:29.076+00:00 elapsed_s=5.474
-START 6 cell-08 at=2026-12-03T16:18:29.084+00:00
-START 7 b22656dea4fcdee at=2026-12-03T16:18:29.084+00:00
-DONE 7 ok at=2026-12-03T16:18:32.160+00:00 elapsed_s=3.076
-START 8 cell-10 at=2026-12-03T16:18:32.167+00:00
-START 9 902e83dcc0008b27 at=2026-12-03T16:18:32.167+00:00
-DONE 9 ok at=2026-12-03T16:18:32.608+00:00 elapsed_s=0.441
-START 10 cell-stability at=2026-12-03T16:18:32.613+00:00
-START 11 cell-stability-code at=2026-12-03T16:18:32.613+00:00
-DONE 11 ok at=2026-12-03T16:18:32.791+00:00 elapsed_s=0.178
-START 12 cell-12 at=2026-12-03T16:18:32.800+00:00
-START 13 e2ea09af5a66a61b at=2026-12-03T16:18:32.800+00:00
-DONE 13 ok at=2026-12-03T16:28:55.241+00:00 elapsed_s=622.441
-START 14 952ad69110cd416b at=2026-12-03T16:28:55.270+00:00
-START 15 88168c80020f85ec at=2026-12-03T16:28:55.271+00:00
-DONE 15 ok at=2026-12-03T16:28:56.804+00:00 elapsed_s=1.534
-START 16 cell-semantic at=2026-12-03T16:28:56.850+00:00
-START 17 cell-semantic-code at=2026-12-03T16:28:56.850+00:00
-DONE 17 ok at=2026-12-03T16:29:13.759+00:00 elapsed_s=16.910
-START 18 cell-guided at=2026-12-03T16:29:13.821+00:00
-START 19 cell-guided-code at=2026-12-03T16:29:13.821+00:00
-DONE 19 ok at=2026-12-03T16:57:57.039+00:00 elapsed_s=1723.218
-START 20 cell-layout at=2026-12-03T16:57:57.084+00:00
-START 21 cell-layout-code at=2026-12-03T16:57:57.084+00:00
-DONE 21 error at=2026-12-03T18:09:46.535+00:00 elapsed_s=4309.451
-Traceback (most recent call last):
-  File "/tmp/research/runpod/execute_notebook.py", line 69, in <module>
-    client.execute()
-  File "/tmp/research/.runpod-venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
-    return loop.run_until_complete(inner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-  File "/tmp/research/.runpod-venv/lib/python3.12/site-packages/nbclient/client.py", line 709, in async_execute
-    await self.async_execute_cell(
-  File "/tmp/research/.runpod-venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
-    await self._check_raise_for_error(cell, cell_index, exec_reply)
-  File "/tmp/research/.runpod-venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
-    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
-nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
-------------------
-# 3.2.3. Порівняння розташування класів без матчера
-stage_started = time.perf_counter()
-from research_semantic import LayoutBase
-
-assert LAYOUT_SCALES and all(0 < s <= 1 for s in LAYOUT_SCALES) and LAYOUT_ANGLES and 0 < LAYOUT_MIN_OVERLAP <= 1
-results["config"].update(layout_size=LAYOUT_SIZE, layout_scales=list(LAYOUT_SCALES), layout_angles=list(LAYOUT_ANGLES),
-                         layout_min_overlap=LAYOUT_MIN_OVERLAP)
-results["stage3_layout"] = {}
-layout_scores, layout_times = {}, {}
-for model, info in segmenter_info.items():
-    if any(name not in info["masks"] for name in image_names):
-        print(f"{model}: маски відсутні; порівняння розташування пропущено.")
-        continue
-    values, seconds = [], []
-    for query, candidates in tqdm(groups, desc=f"Розташування {model}"):
-        base, base_elapsed = timed(LayoutBase, info["masks"][query.name][0], sorted(info["labels"]), LAYOUT_SIZE,
-                                   LAYOUT_ANGLES, LAYOUT_SCALES, info["unknown"], LAYOUT_MIN_OVERLAP)
-        row = []
-        for candidate in candidates:
-            value, elapsed = timed(base.score, info["masks"][candidate.name][0])
-            row.append(value)
-            seconds.append(elapsed + base_elapsed / len(candidates))
-        values.append(row)
-    key = f"{model} (розташування класів)"
-    layout_scores[key] = values
-    layout_times[key] = np.asarray(info["times"]) + np.asarray(seconds)
-    item = evaluate(values, layout_times[key])
-    item.update(kind="segmentation", segmentation_method=model, layout_timing=timing(seconds))
-    layout_values = np.asarray(values)
-    item["diagnostics"] = {"correct": float(layout_values[correct_pairs].mean()),
-                           "other": float(layout_values[~correct_pairs].mean())}
-    results["stage3_layout"][key] = item
-if results["stage3_layout"]:
-    display(table(results["stage3_layout"]))
-results["run_timing"]["stages_s"]["stage3_layout"] = time.perf_counter() - stage_started
-save()
-
-------------------
-
------ stderr -----
-Розташування SegFormer:   0%|          | 0/386 [00:00<?, ?it/s]
------ stderr -----
-Розташування SegFormer:   0%|          | 1/386 [00:06<43:17,  6.75s/it]
------ stderr -----
-Розташування SegFormer:   1%|          | 2/386 [00:13<43:04,  6.73s/it]
------ stderr -----
-Розташування SegFormer:   1%|          | 3/386 [00:20<42:50,  6.71s/it]
------ stderr -----
-Розташування SegFormer:   1%|          | 4/386 [00:26<42:11,  6.63s/it]
------ stderr -----
-Розташування SegFormer:   1%|▏         | 5/386 [00:32<40:53,  6.44s/it]
------ stderr -----
-Розташування SegFormer:   2%|▏         | 6/386 [00:38<40:01,  6.32s/it]
------ stderr -----
-Розташування SegFormer:   2%|▏         | 7/386 [00:45<40:05,  6.35s/it]
------ stderr -----
-Розташування SegFormer:   2%|▏         | 8/386 [00:51<40:41,  6.46s/it]
------ stderr -----
-Розташування SegFormer:   2%|▏         | 9/386 [00:58<40:16,  6.41s/it]
------ stderr -----
-Розташування SegFormer:   3%|▎         | 10/386 [01:04<39:33,  6.31s/it]
------ stderr -----
-Розташування SegFormer:   3%|▎         | 11/386 [01:10<39:26,  6.31s/it]
------ stderr -----
-Розташування SegFormer:   3%|▎         | 12/386 [01:16<38:56,  6.25s/it]
------ stderr -----
-Розташування SegFormer:   3%|▎         | 13/386 [01:23<39:29,  6.35s/it]
------ stderr -----
-Розташування SegFormer:   4%|▎         | 14/386 [01:29<39:52,  6.43s/it]
------ stderr -----
-Розташування SegFormer:   4%|▍         | 15/386 [01:36<39:42,  6.42s/it]
------ stderr -----
-Розташування SegFormer:   4%|▍         | 16/386 [01:42<39:33,  6.42s/it]
------ stderr -----
-Розташування SegFormer:   4%|▍         | 17/386 [01:49<39:35,  6.44s/it]
------ stderr -----
-Розташування SegFormer:   5%|▍         | 18/386 [01:55<39:02,  6.37s/it]
------ stderr -----
-Розташування SegFormer:   5%|▍         | 19/386 [02:01<38:59,  6.38s/it]
------ stderr -----
-Розташування SegFormer:   5%|▌         | 20/386 [02:08<38:56,  6.38s/it]
------ stderr -----
-Розташування SegFormer:   5%|▌         | 21/386 [02:14<37:58,  6.24s/it]
------ stderr -----
-Розташування SegFormer:   6%|▌         | 22/386 [02:20<38:09,  6.29s/it]
------ stderr -----
-Розташування SegFormer:   6%|▌         | 23/386 [02:26<38:04,  6.29s/it]
------ stderr -----
-Розташування SegFormer:   6%|▌         | 24/386 [02:33<38:08,  6.32s/it]
------ stderr -----
-Розташування SegFormer:   6%|▋         | 25/386 [02:38<36:32,  6.07s/it]
------ stderr -----
-Розташування SegFormer:   7%|▋         | 26/386 [02:44<35:57,  5.99s/it]
------ stderr -----
-Розташування SegFormer:   7%|▋         | 27/386 [02:51<36:45,  6.14s/it]
------ stderr -----
-Розташування SegFormer:   7%|▋         | 28/386 [02:57<36:34,  6.13s/it]
------ stderr -----
-Розташування SegFormer:   8%|▊         | 29/386 [03:03<36:36,  6.15s/it]
------ stderr -----
-Розташування SegFormer:   8%|▊         | 30/386 [03:09<36:46,  6.20s/it]
------ stderr -----
-Розташування SegFormer:   8%|▊         | 31/386 [03:15<35:57,  6.08s/it]
------ stderr -----
-Розташування SegFormer:   8%|▊         | 32/386 [03:21<35:52,  6.08s/it]
------ stderr -----
-Розташування SegFormer:   9%|▊         | 33/386 [03:27<35:49,  6.09s/it]
------ stderr -----
-Розташування SegFormer:   9%|▉         | 34/386 [03:33<35:01,  5.97s/it]
------ stderr -----
-Розташування SegFormer:   9%|▉         | 35/386 [03:39<34:38,  5.92s/it]
------ stderr -----
-Розташування SegFormer:   9%|▉         | 36/386 [03:44<34:10,  5.86s/it]
------ stderr -----
-Розташування SegFormer:  10%|▉         | 37/386 [03:51<34:39,  5.96s/it]
------ stderr -----
-Розташування SegFormer:  10%|▉         | 38/386 [03:57<35:49,  6.18s/it]
------ stderr -----
-Розташування SegFormer:  10%|█         | 39/386 [04:03<35:27,  6.13s/it]
------ stderr -----
-Розташування SegFormer:  10%|█         | 40/386 [04:10<36:09,  6.27s/it]
------ stderr -----
-Розташування SegFormer:  11%|█         | 41/386 [04:16<36:15,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  11%|█         | 42/386 [04:22<35:50,  6.25s/it]
------ stderr -----
-Розташування SegFormer:  11%|█         | 43/386 [04:28<35:27,  6.20s/it]
------ stderr -----
-Розташування SegFormer:  11%|█▏        | 44/386 [04:35<35:40,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  12%|█▏        | 45/386 [04:41<35:28,  6.24s/it]
------ stderr -----
-Розташування SegFormer:  12%|█▏        | 46/386 [04:47<35:28,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  12%|█▏        | 47/386 [04:54<35:45,  6.33s/it]
------ stderr -----
-Розташування SegFormer:  12%|█▏        | 48/386 [05:00<35:47,  6.35s/it]
------ stderr -----
-Розташування SegFormer:  13%|█▎        | 49/386 [05:06<35:04,  6.24s/it]
------ stderr -----
-Розташування SegFormer:  13%|█▎        | 50/386 [05:12<34:33,  6.17s/it]
------ stderr -----
-Розташування SegFormer:  13%|█▎        | 51/386 [05:18<34:19,  6.15s/it]
------ stderr -----
-Розташування SegFormer:  13%|█▎        | 52/386 [05:24<33:59,  6.11s/it]
------ stderr -----
-Розташування SegFormer:  14%|█▎        | 53/386 [05:31<35:02,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  14%|█▍        | 54/386 [05:37<33:45,  6.10s/it]
------ stderr -----
-Розташування SegFormer:  14%|█▍        | 55/386 [05:42<32:28,  5.89s/it]
------ stderr -----
-Розташування SegFormer:  15%|█▍        | 56/386 [05:48<32:25,  5.89s/it]
------ stderr -----
-Розташування SegFormer:  15%|█▍        | 57/386 [05:54<32:38,  5.95s/it]
------ stderr -----
-Розташування SegFormer:  15%|█▌        | 58/386 [06:01<33:26,  6.12s/it]
------ stderr -----
-Розташування SegFormer:  15%|█▌        | 59/386 [06:06<32:50,  6.02s/it]
------ stderr -----
-Розташування SegFormer:  16%|█▌        | 60/386 [06:13<33:29,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  16%|█▌        | 61/386 [06:19<33:27,  6.18s/it]
------ stderr -----
-Розташування SegFormer:  16%|█▌        | 62/386 [06:26<34:02,  6.30s/it]
------ stderr -----
-Розташування SegFormer:  16%|█▋        | 63/386 [06:32<34:06,  6.33s/it]
------ stderr -----
-Розташування SegFormer:  17%|█▋        | 64/386 [06:39<34:34,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  17%|█▋        | 65/386 [06:45<34:34,  6.46s/it]
------ stderr -----
-Розташування SegFormer:  17%|█▋        | 66/386 [06:52<34:50,  6.53s/it]
------ stderr -----
-Розташування SegFormer:  17%|█▋        | 67/386 [06:59<34:59,  6.58s/it]
------ stderr -----
-Розташування SegFormer:  18%|█▊        | 68/386 [07:05<35:03,  6.62s/it]
------ stderr -----
-Розташування SegFormer:  18%|█▊        | 69/386 [07:12<34:08,  6.46s/it]
------ stderr -----
-Розташування SegFormer:  18%|█▊        | 70/386 [07:18<33:56,  6.45s/it]
------ stderr -----
-Розташування SegFormer:  18%|█▊        | 71/386 [07:24<33:47,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  19%|█▊        | 72/386 [07:30<32:48,  6.27s/it]
------ stderr -----
-Розташування SegFormer:  19%|█▉        | 73/386 [07:36<32:26,  6.22s/it]
------ stderr -----
-Розташування SegFormer:  19%|█▉        | 74/386 [07:43<33:14,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  19%|█▉        | 75/386 [07:49<31:54,  6.15s/it]
------ stderr -----
-Розташування SegFormer:  20%|█▉        | 76/386 [07:55<32:02,  6.20s/it]
------ stderr -----
-Розташування SegFormer:  20%|█▉        | 77/386 [08:02<33:18,  6.47s/it]
------ stderr -----
-Розташування SegFormer:  20%|██        | 78/386 [08:09<33:05,  6.45s/it]
------ stderr -----
-Розташування SegFormer:  20%|██        | 79/386 [08:15<33:41,  6.59s/it]
------ stderr -----
-Розташування SegFormer:  21%|██        | 80/386 [08:22<33:26,  6.56s/it]
------ stderr -----
-Розташування SegFormer:  21%|██        | 81/386 [08:28<32:57,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  21%|██        | 82/386 [08:34<31:48,  6.28s/it]
------ stderr -----
-Розташування SegFormer:  22%|██▏       | 83/386 [08:40<31:35,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  22%|██▏       | 84/386 [08:47<32:17,  6.42s/it]
------ stderr -----
-Розташування SegFormer:  22%|██▏       | 85/386 [08:53<32:09,  6.41s/it]
------ stderr -----
-Розташування SegFormer:  22%|██▏       | 86/386 [09:00<31:54,  6.38s/it]
------ stderr -----
-Розташування SegFormer:  23%|██▎       | 87/386 [09:07<32:42,  6.56s/it]
------ stderr -----
-Розташування SegFormer:  23%|██▎       | 88/386 [09:13<32:03,  6.45s/it]
------ stderr -----
-Розташування SegFormer:  23%|██▎       | 89/386 [09:19<31:06,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  23%|██▎       | 90/386 [09:25<30:18,  6.14s/it]
------ stderr -----
-Розташування SegFormer:  24%|██▎       | 91/386 [09:31<30:52,  6.28s/it]
------ stderr -----
-Розташування SegFormer:  24%|██▍       | 92/386 [09:38<31:05,  6.35s/it]
------ stderr -----
-Розташування SegFormer:  24%|██▍       | 93/386 [09:44<30:38,  6.27s/it]
------ stderr -----
-Розташування SegFormer:  24%|██▍       | 94/386 [09:50<31:00,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  25%|██▍       | 95/386 [09:57<31:13,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  25%|██▍       | 96/386 [10:03<30:55,  6.40s/it]
------ stderr -----
-Розташування SegFormer:  25%|██▌       | 97/386 [10:10<31:14,  6.49s/it]
------ stderr -----
-Розташування SegFormer:  25%|██▌       | 98/386 [10:16<30:26,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  26%|██▌       | 99/386 [10:22<30:24,  6.36s/it]
------ stderr -----
-Розташування SegFormer:  26%|██▌       | 100/386 [10:29<30:22,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  26%|██▌       | 101/386 [10:35<30:18,  6.38s/it]
------ stderr -----
-Розташування SegFormer:  26%|██▋       | 102/386 [10:42<30:05,  6.36s/it]
------ stderr -----
-Розташування SegFormer:  27%|██▋       | 103/386 [10:48<30:45,  6.52s/it]
------ stderr -----
-Розташування SegFormer:  27%|██▋       | 104/386 [10:55<30:37,  6.51s/it]
------ stderr -----
-Розташування SegFormer:  27%|██▋       | 105/386 [11:02<30:37,  6.54s/it]
------ stderr -----
-Розташування SegFormer:  27%|██▋       | 106/386 [11:07<29:38,  6.35s/it]
------ stderr -----
-Розташування SegFormer:  28%|██▊       | 107/386 [11:13<28:12,  6.07s/it]
------ stderr -----
-Розташування SegFormer:  28%|██▊       | 108/386 [11:18<27:17,  5.89s/it]
------ stderr -----
-Розташування SegFormer:  28%|██▊       | 109/386 [11:24<27:20,  5.92s/it]
------ stderr -----
-Розташування SegFormer:  28%|██▊       | 110/386 [11:30<27:12,  5.92s/it]
------ stderr -----
-Розташування SegFormer:  29%|██▉       | 111/386 [11:37<27:47,  6.06s/it]
------ stderr -----
-Розташування SegFormer:  29%|██▉       | 112/386 [11:44<29:06,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  29%|██▉       | 113/386 [11:50<29:03,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  30%|██▉       | 114/386 [11:57<29:46,  6.57s/it]
------ stderr -----
-Розташування SegFormer:  30%|██▉       | 115/386 [12:03<28:36,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  30%|███       | 116/386 [12:09<27:38,  6.14s/it]
------ stderr -----
-Розташування SegFormer:  30%|███       | 117/386 [12:15<28:10,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  31%|███       | 118/386 [12:21<27:57,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  31%|███       | 119/386 [12:28<28:25,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  31%|███       | 120/386 [12:35<28:21,  6.40s/it]
------ stderr -----
-Розташування SegFormer:  31%|███▏      | 121/386 [12:41<28:15,  6.40s/it]
------ stderr -----
-Розташування SegFormer:  32%|███▏      | 122/386 [12:48<28:56,  6.58s/it]
------ stderr -----
-Розташування SegFormer:  32%|███▏      | 123/386 [12:54<28:34,  6.52s/it]
------ stderr -----
-Розташування SegFormer:  32%|███▏      | 124/386 [13:01<28:18,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  32%|███▏      | 125/386 [13:07<28:05,  6.46s/it]
------ stderr -----
-Розташування SegFormer:  33%|███▎      | 126/386 [13:14<27:54,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  33%|███▎      | 127/386 [13:20<27:13,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  33%|███▎      | 128/386 [13:26<27:16,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  33%|███▎      | 129/386 [13:33<27:44,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  34%|███▎      | 130/386 [13:40<28:03,  6.57s/it]
------ stderr -----
-Розташування SegFormer:  34%|███▍      | 131/386 [13:46<28:13,  6.64s/it]
------ stderr -----
-Розташування SegFormer:  34%|███▍      | 132/386 [13:53<28:11,  6.66s/it]
------ stderr -----
-Розташування SegFormer:  34%|███▍      | 133/386 [14:00<27:51,  6.61s/it]
------ stderr -----
-Розташування SegFormer:  35%|███▍      | 134/386 [14:06<27:30,  6.55s/it]
------ stderr -----
-Розташування SegFormer:  35%|███▍      | 135/386 [14:12<27:11,  6.50s/it]
------ stderr -----
-Розташування SegFormer:  35%|███▌      | 136/386 [14:19<26:43,  6.41s/it]
------ stderr -----
-Розташування SegFormer:  35%|███▌      | 137/386 [14:25<26:50,  6.47s/it]
------ stderr -----
-Розташування SegFormer:  36%|███▌      | 138/386 [14:31<26:23,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  36%|███▌      | 139/386 [14:38<26:40,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  36%|███▋      | 140/386 [14:44<26:13,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  37%|███▋      | 141/386 [14:51<26:30,  6.49s/it]
------ stderr -----
-Розташування SegFormer:  37%|███▋      | 142/386 [14:58<26:38,  6.55s/it]
------ stderr -----
-Розташування SegFormer:  37%|███▋      | 143/386 [15:04<25:59,  6.42s/it]
------ stderr -----
-Розташування SegFormer:  37%|███▋      | 144/386 [15:10<25:43,  6.38s/it]
------ stderr -----
-Розташування SegFormer:  38%|███▊      | 145/386 [15:16<25:31,  6.36s/it]
------ stderr -----
-Розташування SegFormer:  38%|███▊      | 146/386 [15:22<25:00,  6.25s/it]
------ stderr -----
-Розташування SegFormer:  38%|███▊      | 147/386 [15:29<25:12,  6.33s/it]
------ stderr -----
-Розташування SegFormer:  38%|███▊      | 148/386 [15:35<25:10,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  39%|███▊      | 149/386 [15:42<25:22,  6.42s/it]
------ stderr -----
-Розташування SegFormer:  39%|███▉      | 150/386 [15:48<25:27,  6.47s/it]
------ stderr -----
-Розташування SegFormer:  39%|███▉      | 151/386 [15:55<25:45,  6.58s/it]
------ stderr -----
-Розташування SegFormer:  39%|███▉      | 152/386 [16:02<26:07,  6.70s/it]
------ stderr -----
-Розташування SegFormer:  40%|███▉      | 153/386 [16:08<25:06,  6.47s/it]
------ stderr -----
-Розташування SegFormer:  40%|███▉      | 154/386 [16:14<24:26,  6.32s/it]
------ stderr -----
-Розташування SegFormer:  40%|████      | 155/386 [16:20<23:37,  6.14s/it]
------ stderr -----
-Розташування SegFormer:  40%|████      | 156/386 [16:26<23:36,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  41%|████      | 157/386 [16:33<23:59,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  41%|████      | 158/386 [16:39<23:53,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  41%|████      | 159/386 [16:46<24:28,  6.47s/it]
------ stderr -----
-Розташування SegFormer:  41%|████▏     | 160/386 [16:52<24:31,  6.51s/it]
------ stderr -----
-Розташування SegFormer:  42%|████▏     | 161/386 [16:59<24:51,  6.63s/it]
------ stderr -----
-Розташування SegFormer:  42%|████▏     | 162/386 [17:06<24:29,  6.56s/it]
------ stderr -----
-Розташування SegFormer:  42%|████▏     | 163/386 [17:11<23:24,  6.30s/it]
------ stderr -----
-Розташування SegFormer:  42%|████▏     | 164/386 [17:18<23:26,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  43%|████▎     | 165/386 [17:24<23:17,  6.32s/it]
------ stderr -----
-Розташування SegFormer:  43%|████▎     | 166/386 [17:31<23:55,  6.52s/it]
------ stderr -----
-Розташування SegFormer:  43%|████▎     | 167/386 [17:38<23:53,  6.55s/it]
------ stderr -----
-Розташування SegFormer:  44%|████▎     | 168/386 [17:44<23:57,  6.59s/it]
------ stderr -----
-Розташування SegFormer:  44%|████▍     | 169/386 [17:51<23:18,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  44%|████▍     | 170/386 [17:57<23:09,  6.43s/it]
------ stderr -----
-Розташування SegFormer:  44%|████▍     | 171/386 [18:03<22:09,  6.18s/it]
------ stderr -----
-Розташування SegFormer:  45%|████▍     | 172/386 [18:09<21:58,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  45%|████▍     | 173/386 [18:15<22:06,  6.23s/it]
------ stderr -----
-Розташування SegFormer:  45%|████▌     | 174/386 [18:22<22:18,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  45%|████▌     | 175/386 [18:28<22:04,  6.28s/it]
------ stderr -----
-Розташування SegFormer:  46%|████▌     | 176/386 [18:34<21:34,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  46%|████▌     | 177/386 [18:40<21:31,  6.18s/it]
------ stderr -----
-Розташування SegFormer:  46%|████▌     | 178/386 [18:46<21:44,  6.27s/it]
------ stderr -----
-Розташування SegFormer:  46%|████▋     | 179/386 [18:53<21:51,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  47%|████▋     | 180/386 [18:59<21:43,  6.33s/it]
------ stderr -----
-Розташування SegFormer:  47%|████▋     | 181/386 [19:05<21:17,  6.23s/it]
------ stderr -----
-Розташування SegFormer:  47%|████▋     | 182/386 [19:12<21:52,  6.43s/it]
------ stderr -----
-Розташування SegFormer:  47%|████▋     | 183/386 [19:18<21:42,  6.42s/it]
------ stderr -----
-Розташування SegFormer:  48%|████▊     | 184/386 [19:25<21:41,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  48%|████▊     | 185/386 [19:31<21:08,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  48%|████▊     | 186/386 [19:37<21:08,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  48%|████▊     | 187/386 [19:44<21:10,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  49%|████▊     | 188/386 [19:51<21:23,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  49%|████▉     | 189/386 [19:57<20:54,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  49%|████▉     | 190/386 [20:03<21:13,  6.50s/it]
------ stderr -----
-Розташування SegFormer:  49%|████▉     | 191/386 [20:10<21:12,  6.53s/it]
------ stderr -----
-Розташування SegFormer:  50%|████▉     | 192/386 [20:16<20:29,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  50%|█████     | 193/386 [20:23<20:45,  6.45s/it]
------ stderr -----
-Розташування SegFormer:  50%|█████     | 194/386 [20:29<20:29,  6.41s/it]
------ stderr -----
-Розташування SegFormer:  51%|█████     | 195/386 [20:36<20:34,  6.46s/it]
------ stderr -----
-Розташування SegFormer:  51%|█████     | 196/386 [20:42<20:18,  6.41s/it]
------ stderr -----
-Розташування SegFormer:  51%|█████     | 197/386 [20:47<19:25,  6.17s/it]
------ stderr -----
-Розташування SegFormer:  51%|█████▏    | 198/386 [20:54<19:55,  6.36s/it]
------ stderr -----
-Розташування SegFormer:  52%|█████▏    | 199/386 [21:00<19:28,  6.25s/it]
------ stderr -----
-Розташування SegFormer:  52%|█████▏    | 200/386 [21:06<19:14,  6.21s/it]
------ stderr -----
-Розташування SegFormer:  52%|█████▏    | 201/386 [21:13<19:58,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  52%|█████▏    | 202/386 [21:20<20:14,  6.60s/it]
------ stderr -----
-Розташування SegFormer:  53%|█████▎    | 203/386 [21:26<19:39,  6.45s/it]
------ stderr -----
-Розташування SegFormer:  53%|█████▎    | 204/386 [21:33<19:20,  6.38s/it]
------ stderr -----
-Розташування SegFormer:  53%|█████▎    | 205/386 [21:39<19:25,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  53%|█████▎    | 206/386 [21:46<19:17,  6.43s/it]
------ stderr -----
-Розташування SegFormer:  54%|█████▎    | 207/386 [21:52<19:19,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  54%|█████▍    | 208/386 [21:58<18:42,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  54%|█████▍    | 209/386 [22:04<18:36,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  54%|█████▍    | 210/386 [22:11<18:50,  6.42s/it]
------ stderr -----
-Розташування SegFormer:  55%|█████▍    | 211/386 [22:17<18:26,  6.32s/it]
------ stderr -----
-Розташування SegFormer:  55%|█████▍    | 212/386 [22:23<17:53,  6.17s/it]
------ stderr -----
-Розташування SegFormer:  55%|█████▌    | 213/386 [22:30<18:04,  6.27s/it]
------ stderr -----
-Розташування SegFormer:  55%|█████▌    | 214/386 [22:36<18:19,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  56%|█████▌    | 215/386 [22:43<18:13,  6.40s/it]
------ stderr -----
-Розташування SegFormer:  56%|█████▌    | 216/386 [22:49<18:12,  6.43s/it]
------ stderr -----
-Розташування SegFormer:  56%|█████▌    | 217/386 [22:55<17:49,  6.33s/it]
------ stderr -----
-Розташування SegFormer:  56%|█████▋    | 218/386 [23:01<17:31,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  57%|█████▋    | 219/386 [23:07<17:07,  6.15s/it]
------ stderr -----
-Розташування SegFormer:  57%|█████▋    | 220/386 [23:14<17:23,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  57%|█████▋    | 221/386 [23:20<17:13,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  58%|█████▊    | 222/386 [23:26<16:53,  6.18s/it]
------ stderr -----
-Розташування SegFormer:  58%|█████▊    | 223/386 [23:32<16:52,  6.21s/it]
------ stderr -----
-Розташування SegFormer:  58%|█████▊    | 224/386 [23:38<16:36,  6.15s/it]
------ stderr -----
-Розташування SegFormer:  58%|█████▊    | 225/386 [23:44<16:28,  6.14s/it]
------ stderr -----
-Розташування SegFormer:  59%|█████▊    | 226/386 [23:50<16:01,  6.01s/it]
------ stderr -----
-Розташування SegFormer:  59%|█████▉    | 227/386 [23:56<16:04,  6.06s/it]
------ stderr -----
-Розташування SegFormer:  59%|█████▉    | 228/386 [24:03<16:23,  6.23s/it]
------ stderr -----
-Розташування SegFormer:  59%|█████▉    | 229/386 [24:10<16:44,  6.40s/it]
------ stderr -----
-Розташування SegFormer:  60%|█████▉    | 230/386 [24:16<16:38,  6.40s/it]
------ stderr -----
-Розташування SegFormer:  60%|█████▉    | 231/386 [24:23<16:41,  6.46s/it]
------ stderr -----
-Розташування SegFormer:  60%|██████    | 232/386 [24:29<16:40,  6.50s/it]
------ stderr -----
-Розташування SegFormer:  60%|██████    | 233/386 [24:35<15:57,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  61%|██████    | 234/386 [24:41<15:58,  6.30s/it]
------ stderr -----
-Розташування SegFormer:  61%|██████    | 235/386 [24:48<15:56,  6.33s/it]
------ stderr -----
-Розташування SegFormer:  61%|██████    | 236/386 [24:54<16:02,  6.41s/it]
------ stderr -----
-Розташування SegFormer:  61%|██████▏   | 237/386 [25:00<15:36,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  62%|██████▏   | 238/386 [25:07<15:22,  6.23s/it]
------ stderr -----
-Розташування SegFormer:  62%|██████▏   | 239/386 [25:13<15:19,  6.25s/it]
------ stderr -----
-Розташування SegFormer:  62%|██████▏   | 240/386 [25:19<14:57,  6.15s/it]
------ stderr -----
-Розташування SegFormer:  62%|██████▏   | 241/386 [25:25<14:44,  6.10s/it]
------ stderr -----
-Розташування SegFormer:  63%|██████▎   | 242/386 [25:31<14:47,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  63%|██████▎   | 243/386 [25:38<15:00,  6.30s/it]
------ stderr -----
-Розташування SegFormer:  63%|██████▎   | 244/386 [25:45<15:19,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  63%|██████▎   | 245/386 [25:51<15:22,  6.54s/it]
------ stderr -----
-Розташування SegFormer:  64%|██████▎   | 246/386 [25:58<15:39,  6.71s/it]
------ stderr -----
-Розташування SegFormer:  64%|██████▍   | 247/386 [26:05<15:19,  6.61s/it]
------ stderr -----
-Розташування SegFormer:  64%|██████▍   | 248/386 [26:11<15:04,  6.55s/it]
------ stderr -----
-Розташування SegFormer:  65%|██████▍   | 249/386 [26:18<15:07,  6.63s/it]
------ stderr -----
-Розташування SegFormer:  65%|██████▍   | 250/386 [26:24<14:51,  6.56s/it]
------ stderr -----
-Розташування SegFormer:  65%|██████▌   | 251/386 [26:31<14:34,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  65%|██████▌   | 252/386 [26:37<14:40,  6.57s/it]
------ stderr -----
-Розташування SegFormer:  66%|██████▌   | 253/386 [26:43<14:03,  6.34s/it]
------ stderr -----
-Розташування SegFormer:  66%|██████▌   | 254/386 [26:49<13:47,  6.27s/it]
------ stderr -----
-Розташування SegFormer:  66%|██████▌   | 255/386 [26:56<13:38,  6.25s/it]
------ stderr -----
-Розташування SegFormer:  66%|██████▋   | 256/386 [27:01<12:59,  6.00s/it]
------ stderr -----
-Розташування SegFormer:  67%|██████▋   | 257/386 [27:07<13:12,  6.15s/it]
------ stderr -----
-Розташування SegFormer:  67%|██████▋   | 258/386 [27:14<13:09,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  67%|██████▋   | 259/386 [27:20<13:15,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  67%|██████▋   | 260/386 [27:27<13:22,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  68%|██████▊   | 261/386 [27:33<13:28,  6.47s/it]
------ stderr -----
-Розташування SegFormer:  68%|██████▊   | 262/386 [27:40<13:41,  6.63s/it]
------ stderr -----
-Розташування SegFormer:  68%|██████▊   | 263/386 [27:46<13:12,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  68%|██████▊   | 264/386 [27:53<13:11,  6.49s/it]
------ stderr -----
-Розташування SegFormer:  69%|██████▊   | 265/386 [28:00<13:05,  6.49s/it]
------ stderr -----
-Розташування SegFormer:  69%|██████▉   | 266/386 [28:06<13:05,  6.55s/it]
------ stderr -----
-Розташування SegFormer:  69%|██████▉   | 267/386 [28:12<12:43,  6.42s/it]
------ stderr -----
-Розташування SegFormer:  69%|██████▉   | 268/386 [28:19<12:47,  6.50s/it]
------ stderr -----
-Розташування SegFormer:  70%|██████▉   | 269/386 [28:26<12:41,  6.51s/it]
------ stderr -----
-Розташування SegFormer:  70%|██████▉   | 270/386 [28:31<12:09,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  70%|███████   | 271/386 [28:37<11:57,  6.24s/it]
------ stderr -----
-Розташування SegFormer:  70%|███████   | 272/386 [28:44<11:56,  6.28s/it]
------ stderr -----
-Розташування SegFormer:  71%|███████   | 273/386 [28:50<11:50,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  71%|███████   | 274/386 [28:56<11:38,  6.23s/it]
------ stderr -----
-Розташування SegFormer:  71%|███████   | 275/386 [29:03<11:37,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  72%|███████▏  | 276/386 [29:09<11:28,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  72%|███████▏  | 277/386 [29:15<11:19,  6.24s/it]
------ stderr -----
-Розташування SegFormer:  72%|███████▏  | 278/386 [29:22<11:22,  6.32s/it]
------ stderr -----
-Розташування SegFormer:  72%|███████▏  | 279/386 [29:28<11:27,  6.43s/it]
------ stderr -----
-Розташування SegFormer:  73%|███████▎  | 280/386 [29:35<11:21,  6.42s/it]
------ stderr -----
-Розташування SegFormer:  73%|███████▎  | 281/386 [29:41<11:19,  6.47s/it]
------ stderr -----
-Розташування SegFormer:  73%|███████▎  | 282/386 [29:47<10:58,  6.33s/it]
------ stderr -----
-Розташування SegFormer:  73%|███████▎  | 283/386 [29:54<10:54,  6.35s/it]
------ stderr -----
-Розташування SegFormer:  74%|███████▎  | 284/386 [30:00<10:58,  6.46s/it]
------ stderr -----
-Розташування SegFormer:  74%|███████▍  | 285/386 [30:06<10:41,  6.35s/it]
------ stderr -----
-Розташування SegFormer:  74%|███████▍  | 286/386 [30:13<10:36,  6.36s/it]
------ stderr -----
-Розташування SegFormer:  74%|███████▍  | 287/386 [30:19<10:34,  6.41s/it]
------ stderr -----
-Розташування SegFormer:  75%|███████▍  | 288/386 [30:26<10:39,  6.53s/it]
------ stderr -----
-Розташування SegFormer:  75%|███████▍  | 289/386 [30:32<10:14,  6.33s/it]
------ stderr -----
-Розташування SegFormer:  75%|███████▌  | 290/386 [30:38<10:04,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  75%|███████▌  | 291/386 [30:44<09:46,  6.18s/it]
------ stderr -----
-Розташування SegFormer:  76%|███████▌  | 292/386 [30:50<09:41,  6.19s/it]
------ stderr -----
-Розташування SegFormer:  76%|███████▌  | 293/386 [30:56<09:32,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  76%|███████▌  | 294/386 [31:03<09:49,  6.41s/it]
------ stderr -----
-Розташування SegFormer:  76%|███████▋  | 295/386 [31:10<09:56,  6.55s/it]
------ stderr -----
-Розташування SegFormer:  77%|███████▋  | 296/386 [31:17<09:51,  6.57s/it]
------ stderr -----
-Розташування SegFormer:  77%|███████▋  | 297/386 [31:23<09:40,  6.52s/it]
------ stderr -----
-Розташування SegFormer:  77%|███████▋  | 298/386 [31:30<09:46,  6.66s/it]
------ stderr -----
-Розташування SegFormer:  77%|███████▋  | 299/386 [31:36<09:22,  6.46s/it]
------ stderr -----
-Розташування SegFormer:  78%|███████▊  | 300/386 [31:43<09:19,  6.50s/it]
------ stderr -----
-Розташування SegFormer:  78%|███████▊  | 301/386 [31:49<09:10,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  78%|███████▊  | 302/386 [31:55<08:44,  6.24s/it]
------ stderr -----
-Розташування SegFormer:  78%|███████▊  | 303/386 [32:01<08:41,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  79%|███████▉  | 304/386 [32:08<08:38,  6.32s/it]
------ stderr -----
-Розташування SegFormer:  79%|███████▉  | 305/386 [32:14<08:31,  6.32s/it]
------ stderr -----
-Розташування SegFormer:  79%|███████▉  | 306/386 [32:21<08:31,  6.40s/it]
------ stderr -----
-Розташування SegFormer:  80%|███████▉  | 307/386 [32:27<08:18,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  80%|███████▉  | 308/386 [32:33<08:04,  6.22s/it]
------ stderr -----
-Розташування SegFormer:  80%|████████  | 309/386 [32:39<08:05,  6.30s/it]
------ stderr -----
-Розташування SegFormer:  80%|████████  | 310/386 [32:45<07:40,  6.06s/it]
------ stderr -----
-Розташування SegFormer:  81%|████████  | 311/386 [32:50<07:22,  5.90s/it]
------ stderr -----
-Розташування SegFormer:  81%|████████  | 312/386 [32:56<07:16,  5.89s/it]
------ stderr -----
-Розташування SegFormer:  81%|████████  | 313/386 [33:02<07:16,  5.98s/it]
------ stderr -----
-Розташування SegFormer:  81%|████████▏ | 314/386 [33:09<07:17,  6.08s/it]
------ stderr -----
-Розташування SegFormer:  82%|████████▏ | 315/386 [33:15<07:24,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  82%|████████▏ | 316/386 [33:22<07:25,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  82%|████████▏ | 317/386 [33:28<07:14,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  82%|████████▏ | 318/386 [33:34<07:05,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  83%|████████▎ | 319/386 [33:41<07:14,  6.48s/it]
------ stderr -----
-Розташування SegFormer:  83%|████████▎ | 320/386 [33:48<07:12,  6.55s/it]
------ stderr -----
-Розташування SegFormer:  83%|████████▎ | 321/386 [33:54<06:58,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  83%|████████▎ | 322/386 [34:01<06:57,  6.52s/it]
------ stderr -----
-Розташування SegFormer:  84%|████████▎ | 323/386 [34:07<06:42,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  84%|████████▍ | 324/386 [34:13<06:29,  6.28s/it]
------ stderr -----
-Розташування SegFormer:  84%|████████▍ | 325/386 [34:19<06:17,  6.19s/it]
------ stderr -----
-Розташування SegFormer:  84%|████████▍ | 326/386 [34:25<06:13,  6.23s/it]
------ stderr -----
-Розташування SegFormer:  85%|████████▍ | 327/386 [34:32<06:08,  6.24s/it]
------ stderr -----
-Розташування SegFormer:  85%|████████▍ | 328/386 [34:38<06:04,  6.29s/it]
------ stderr -----
-Розташування SegFormer:  85%|████████▌ | 329/386 [34:44<05:46,  6.09s/it]
------ stderr -----
-Розташування SegFormer:  85%|████████▌ | 330/386 [34:50<05:42,  6.12s/it]
------ stderr -----
-Розташування SegFormer:  86%|████████▌ | 331/386 [34:57<05:49,  6.36s/it]
------ stderr -----
-Розташування SegFormer:  86%|████████▌ | 332/386 [35:03<05:44,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  86%|████████▋ | 333/386 [35:10<05:44,  6.50s/it]
------ stderr -----
-Розташування SegFormer:  87%|████████▋ | 334/386 [35:17<05:42,  6.59s/it]
------ stderr -----
-Розташування SegFormer:  87%|████████▋ | 335/386 [35:23<05:34,  6.56s/it]
------ stderr -----
-Розташування SegFormer:  87%|████████▋ | 336/386 [35:29<05:13,  6.27s/it]
------ stderr -----
-Розташування SegFormer:  87%|████████▋ | 337/386 [35:35<05:04,  6.22s/it]
------ stderr -----
-Розташування SegFormer:  88%|████████▊ | 338/386 [35:42<05:07,  6.40s/it]
------ stderr -----
-Розташування SegFormer:  88%|████████▊ | 339/386 [35:48<05:02,  6.43s/it]
------ stderr -----
-Розташування SegFormer:  88%|████████▊ | 340/386 [35:54<04:52,  6.36s/it]
------ stderr -----
-Розташування SegFormer:  88%|████████▊ | 341/386 [36:01<04:43,  6.31s/it]
------ stderr -----
-Розташування SegFormer:  89%|████████▊ | 342/386 [36:07<04:40,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  89%|████████▉ | 343/386 [36:14<04:36,  6.44s/it]
------ stderr -----
-Розташування SegFormer:  89%|████████▉ | 344/386 [36:20<04:31,  6.46s/it]
------ stderr -----
-Розташування SegFormer:  89%|████████▉ | 345/386 [36:27<04:25,  6.47s/it]
------ stderr -----
-Розташування SegFormer:  90%|████████▉ | 346/386 [36:34<04:23,  6.60s/it]
------ stderr -----
-Розташування SegFormer:  90%|████████▉ | 347/386 [36:40<04:13,  6.51s/it]
------ stderr -----
-Розташування SegFormer:  90%|█████████ | 348/386 [36:46<04:02,  6.38s/it]
------ stderr -----
-Розташування SegFormer:  90%|█████████ | 349/386 [36:52<03:56,  6.39s/it]
------ stderr -----
-Розташування SegFormer:  91%|█████████ | 350/386 [36:59<03:51,  6.42s/it]
------ stderr -----
-Розташування SegFormer:  91%|█████████ | 351/386 [37:05<03:45,  6.45s/it]
------ stderr -----
-Розташування SegFormer:  91%|█████████ | 352/386 [37:12<03:36,  6.37s/it]
------ stderr -----
-Розташування SegFormer:  91%|█████████▏| 353/386 [37:18<03:26,  6.26s/it]
------ stderr -----
-Розташування SegFormer:  92%|█████████▏| 354/386 [37:23<03:14,  6.09s/it]
------ stderr -----
-Розташування SegFormer:  92%|█████████▏| 355/386 [37:30<03:10,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  92%|█████████▏| 356/386 [37:36<03:06,  6.20s/it]
------ stderr -----
-Розташування SegFormer:  92%|█████████▏| 357/386 [37:42<02:58,  6.17s/it]
------ stderr -----
-Розташування SegFormer:  93%|█████████▎| 358/386 [37:48<02:54,  6.24s/it]
------ stderr -----
-Розташування SegFormer:  93%|█████████▎| 359/386 [37:54<02:44,  6.10s/it]
------ stderr -----
-Розташування SegFormer:  93%|█████████▎| 360/386 [38:01<02:40,  6.16s/it]
------ stderr -----
-Розташування SegFormer:  94%|█████████▎| 361/386 [38:07<02:34,  6.18s/it]
------ stderr -----
-Розташування SegFormer:  94%|█████████▍| 362/386 [38:13<02:27,  6.15s/it]
------ stderr -----
-Розташування SegFormer:  94%|█████████▍| 363/386 [38:19<02:21,  6.14s/it]
------ stderr -----
-Розташування SegFormer:  94%|█████████▍| 364/386 [38:25<02:14,  6.13s/it]
------ stderr -----
-Розташування SegFormer:  95%|█████████▍| 365/386 [38:31<02:09,  6.15s/it]
------ stderr -----
-Розташування SegFormer:  95%|█████████▍| 366/386 [38:37<02:02,  6.11s/it]
------ stderr -----
-Розташування SegFormer:  95%|█████████▌| 367/386 [38:44<01:58,  6.22s/it]
------ stderr -----
-Розташування SegFormer:  95%|█████████▌| 368/386 [38:49<01:48,  6.04s/it]
------ stderr -----
-Розташування SegFormer:  96%|█████████▌| 369/386 [38:55<01:39,  5.85s/it]
------ stderr -----
-Розташування SegFormer:  96%|█████████▌| 370/386 [39:00<01:31,  5.74s/it]
------ stderr -----
-Розташування SegFormer:  96%|█████████▌| 371/386 [39:06<01:26,  5.79s/it]
------ stderr -----
-Розташування SegFormer:  96%|█████████▋| 372/386 [39:12<01:21,  5.85s/it]
------ stderr -----
-Розташування SegFormer:  97%|█████████▋| 373/386 [39:18<01:14,  5.75s/it]
------ stderr -----
-Розташування SegFormer:  97%|█████████▋| 374/386 [39:24<01:10,  5.88s/it]
------ stderr -----
-Розташування SegFormer:  97%|█████████▋| 375/386 [39:30<01:04,  5.86s/it]
------ stderr -----
-Розташування SegFormer:  97%|█████████▋| 376/386 [39:35<00:58,  5.84s/it]
------ stderr -----
-Розташування SegFormer:  98%|█████████▊| 377/386 [39:41<00:52,  5.83s/it]
------ stderr -----
-Розташування SegFormer:  98%|█████████▊| 378/386 [39:47<00:47,  5.89s/it]
------ stderr -----
-Розташування SegFormer:  98%|█████████▊| 379/386 [39:53<00:41,  5.92s/it]
------ stderr -----
-Розташування SegFormer:  98%|█████████▊| 380/386 [39:59<00:35,  5.88s/it]
------ stderr -----
-Розташування SegFormer:  99%|█████████▊| 381/386 [40:05<00:28,  5.80s/it]
------ stderr -----
-Розташування SegFormer:  99%|█████████▉| 382/386 [40:11<00:23,  5.83s/it]
------ stderr -----
-Розташування SegFormer:  99%|█████████▉| 383/386 [40:17<00:17,  5.94s/it]
------ stderr -----
-Розташування SegFormer:  99%|█████████▉| 384/386 [40:23<00:11,  5.99s/it]
------ stderr -----
-Розташування SegFormer: 100%|█████████▉| 385/386 [40:28<00:05,  5.87s/it]
------ stderr -----
-Розташування SegFormer: 100%|██████████| 386/386 [40:35<00:00,  6.00s/it]
------ stderr -----
-Розташування SegFormer: 100%|██████████| 386/386 [40:35<00:00,  6.31s/it]
------ stderr -----
-
------ stderr -----
-Розташування SAM3:   0%|          | 0/386 [00:00<?, ?it/s]
------ stderr -----
-Розташування SAM3:   0%|          | 1/386 [00:05<35:48,  5.58s/it]
------ stderr -----
-Розташування SAM3:   1%|          | 2/386 [00:11<38:04,  5.95s/it]
------ stderr -----
-Розташування SAM3:   1%|          | 3/386 [00:17<38:40,  6.06s/it]
------ stderr -----
-Розташування SAM3:   1%|          | 4/386 [00:23<37:57,  5.96s/it]
------ stderr -----
-Розташування SAM3:   1%|▏         | 5/386 [00:29<37:02,  5.83s/it]
------ stderr -----
-/tmp/research/research_semantic.py:222: RuntimeWarning: divide by zero encountered in divide
-  observed = np.clip(agree[valid] / overlap[valid], 0, 1)
-/tmp/research/research_semantic.py:222: RuntimeWarning: invalid value encountered in divide
-  observed = np.clip(agree[valid] / overlap[valid], 0, 1)
-/tmp/research/research_semantic.py:223: RuntimeWarning: divide by zero encountered in divide
-  expected = np.clip(chance[valid] / overlap[valid], 0, 1)
-/tmp/research/research_semantic.py:223: RuntimeWarning: invalid value encountered in divide
-  expected = np.clip(chance[valid] / overlap[valid], 0, 1)
------ stderr -----
-Розташування SAM3:   2%|▏         | 6/386 [00:35<38:22,  6.06s/it]
------ stderr -----
-Розташування SAM3:   2%|▏         | 7/386 [00:42<38:32,  6.10s/it]
------ stderr -----
-Розташування SAM3:   2%|▏         | 8/386 [00:47<37:38,  5.98s/it]
------ stderr -----
-Розташування SAM3:   2%|▏         | 9/386 [00:52<35:37,  5.67s/it]
------ stderr -----
-Розташування SAM3:   3%|▎         | 10/386 [00:57<33:51,  5.40s/it]
------ stderr -----
-Розташування SAM3:   3%|▎         | 11/386 [01:02<33:45,  5.40s/it]
------ stderr -----
-Розташування SAM3:   3%|▎         | 12/386 [01:07<32:54,  5.28s/it]
------ stderr -----
-Розташування SAM3:   3%|▎         | 13/386 [01:14<34:33,  5.56s/it]
------ stderr -----
-Розташування SAM3:   4%|▎         | 14/386 [01:19<34:19,  5.54s/it]
------ stderr -----
-Розташування SAM3:   4%|▍         | 15/386 [01:25<33:59,  5.50s/it]
------ stderr -----
-Розташування SAM3:   4%|▍         | 16/386 [01:29<32:23,  5.25s/it]
------ stderr -----
-Розташування SAM3:   4%|▍         | 17/386 [01:35<33:08,  5.39s/it]
------ stderr -----
-Розташування SAM3:   5%|▍         | 18/386 [01:41<33:48,  5.51s/it]
------ stderr -----
-Розташування SAM3:   5%|▍         | 19/386 [01:46<33:52,  5.54s/it]
------ stderr -----
-Розташування SAM3:   5%|▌         | 20/386 [01:51<31:19,  5.14s/it]
------ stderr -----
-Розташування SAM3:   5%|▌         | 21/386 [01:56<32:17,  5.31s/it]
------ stderr -----
-Розташування SAM3:   6%|▌         | 22/386 [02:03<34:00,  5.61s/it]
------ stderr -----
-Розташування SAM3:   6%|▌         | 23/386 [02:09<34:36,  5.72s/it]
------ stderr -----
-Розташування SAM3:   6%|▌         | 24/386 [02:14<34:52,  5.78s/it]
------ stderr -----
-Розташування SAM3:   6%|▋         | 25/386 [02:21<35:53,  5.96s/it]
------ stderr -----
-Розташування SAM3:   7%|▋         | 26/386 [02:27<36:44,  6.12s/it]
------ stderr -----
-Розташування SAM3:   7%|▋         | 27/386 [02:34<36:46,  6.15s/it]
------ stderr -----
-Розташування SAM3:   7%|▋         | 28/386 [02:39<35:41,  5.98s/it]
------ stderr -----
-Розташування SAM3:   8%|▊         | 29/386 [02:44<33:28,  5.63s/it]
------ stderr -----
-Розташування SAM3:   8%|▊         | 30/386 [02:49<33:00,  5.56s/it]
------ stderr -----
-Розташування SAM3:   8%|▊         | 31/386 [02:56<34:32,  5.84s/it]
------ stderr -----
-Розташування SAM3:   8%|▊         | 32/386 [03:02<34:12,  5.80s/it]
------ stderr -----
-Розташування SAM3:   9%|▊         | 33/386 [03:08<34:29,  5.86s/it]
------ stderr -----
-Розташування SAM3:   9%|▉         | 34/386 [03:14<34:47,  5.93s/it]
------ stderr -----
-Розташування SAM3:   9%|▉         | 35/386 [03:20<35:11,  6.02s/it]
------ stderr -----
-Розташування SAM3:   9%|▉         | 36/386 [03:25<33:59,  5.83s/it]
------ stderr -----
-Розташування SAM3:  10%|▉         | 37/386 [03:30<32:47,  5.64s/it]
------ stderr -----
-Розташування SAM3:  10%|▉         | 38/386 [03:37<33:41,  5.81s/it]
------ stderr -----
-Розташування SAM3:  10%|█         | 39/386 [03:42<32:53,  5.69s/it]
------ stderr -----
-Розташування SAM3:  10%|█         | 40/386 [03:48<33:19,  5.78s/it]
------ stderr -----
-Розташування SAM3:  11%|█         | 41/386 [03:54<33:57,  5.91s/it]
------ stderr -----
-Розташування SAM3:  11%|█         | 42/386 [04:00<34:21,  5.99s/it]
------ stderr -----
-Розташування SAM3:  11%|█         | 43/386 [04:05<31:31,  5.52s/it]
------ stderr -----
-Розташування SAM3:  11%|█▏        | 44/386 [04:11<32:15,  5.66s/it]
------ stderr -----
-Розташування SAM3:  12%|█▏        | 45/386 [04:16<31:33,  5.55s/it]
------ stderr -----
-Розташування SAM3:  12%|█▏        | 46/386 [04:22<31:13,  5.51s/it]
------ stderr -----
-Розташування SAM3:  12%|█▏        | 47/386 [04:27<30:57,  5.48s/it]
------ stderr -----
-Розташування SAM3:  12%|█▏        | 48/386 [04:33<31:42,  5.63s/it]
------ stderr -----
-Розташування SAM3:  13%|█▎        | 49/386 [04:39<32:15,  5.74s/it]
------ stderr -----
-Розташування SAM3:  13%|█▎        | 50/386 [04:45<32:15,  5.76s/it]
------ stderr -----
-Розташування SAM3:  13%|█▎        | 51/386 [04:50<31:22,  5.62s/it]
------ stderr -----
-Розташування SAM3:  13%|█▎        | 52/386 [04:55<29:56,  5.38s/it]
------ stderr -----
-Розташування SAM3:  14%|█▎        | 53/386 [05:00<30:01,  5.41s/it]
------ stderr -----
-Розташування SAM3:  14%|█▍        | 54/386 [05:05<28:56,  5.23s/it]
------ stderr -----
-Розташування SAM3:  14%|█▍        | 55/386 [05:09<27:18,  4.95s/it]
------ stderr -----
-Розташування SAM3:  15%|█▍        | 56/386 [05:15<27:57,  5.08s/it]
------ stderr -----
-Розташування SAM3:  15%|█▍        | 57/386 [05:21<29:03,  5.30s/it]
------ stderr -----
-Розташування SAM3:  15%|█▌        | 58/386 [05:27<30:25,  5.57s/it]
------ stderr -----
-Розташування SAM3:  15%|█▌        | 59/386 [05:32<29:25,  5.40s/it]
------ stderr -----
-Розташування SAM3:  16%|█▌        | 60/386 [05:36<27:33,  5.07s/it]
------ stderr -----
-Розташування SAM3:  16%|█▌        | 61/386 [05:40<26:02,  4.81s/it]
------ stderr -----
-Розташування SAM3:  16%|█▌        | 62/386 [05:45<26:16,  4.87s/it]
------ stderr -----
-Розташування SAM3:  16%|█▋        | 63/386 [05:51<27:52,  5.18s/it]
------ stderr -----
-Розташування SAM3:  17%|█▋        | 64/386 [05:56<27:49,  5.19s/it]
------ stderr -----
-Розташування SAM3:  17%|█▋        | 65/386 [06:01<27:07,  5.07s/it]
------ stderr -----
-Розташування SAM3:  17%|█▋        | 66/386 [06:06<26:25,  4.96s/it]
------ stderr -----
-Розташування SAM3:  17%|█▋        | 67/386 [06:12<27:22,  5.15s/it]
------ stderr -----
-Розташування SAM3:  18%|█▊        | 68/386 [06:16<26:06,  4.93s/it]
------ stderr -----
-Розташування SAM3:  18%|█▊        | 69/386 [06:21<26:07,  4.95s/it]
------ stderr -----
-Розташування SAM3:  18%|█▊        | 70/386 [06:26<26:17,  4.99s/it]
------ stderr -----
-Розташування SAM3:  18%|█▊        | 71/386 [06:32<27:29,  5.24s/it]
------ stderr -----
-Розташування SAM3:  19%|█▊        | 72/386 [06:36<25:56,  4.96s/it]
------ stderr -----
-Розташування SAM3:  19%|█▉        | 73/386 [06:42<26:33,  5.09s/it]
------ stderr -----
-Розташування SAM3:  19%|█▉        | 74/386 [06:47<26:37,  5.12s/it]
------ stderr -----
-Розташування SAM3:  19%|█▉        | 75/386 [06:53<28:23,  5.48s/it]
------ stderr -----
-Розташування SAM3:  20%|█▉        | 76/386 [06:59<28:37,  5.54s/it]
------ stderr -----
-Розташування SAM3:  20%|█▉        | 77/386 [07:04<28:11,  5.47s/it]
------ stderr -----
-Розташування SAM3:  20%|██        | 78/386 [07:10<28:16,  5.51s/it]
------ stderr -----
-Розташування SAM3:  20%|██        | 79/386 [07:15<27:42,  5.42s/it]
------ stderr -----
-Розташування SAM3:  21%|██        | 80/386 [07:19<26:13,  5.14s/it]
------ stderr -----
-Розташування SAM3:  21%|██        | 81/386 [07:26<27:45,  5.46s/it]
------ stderr -----
-Розташування SAM3:  21%|██        | 82/386 [07:31<28:09,  5.56s/it]
------ stderr -----
-Розташування SAM3:  22%|██▏       | 83/386 [07:36<27:23,  5.42s/it]
------ stderr -----
-Розташування SAM3:  22%|██▏       | 84/386 [07:42<26:56,  5.35s/it]
------ stderr -----
-Розташування SAM3:  22%|██▏       | 85/386 [07:48<27:40,  5.52s/it]
------ stderr -----
-Розташування SAM3:  22%|██▏       | 86/386 [07:53<28:02,  5.61s/it]
------ stderr -----
-Розташування SAM3:  23%|██▎       | 87/386 [07:59<28:03,  5.63s/it]
------ stderr -----
-Розташування SAM3:  23%|██▎       | 88/386 [08:05<28:22,  5.71s/it]
------ stderr -----
-Розташування SAM3:  23%|██▎       | 89/386 [08:11<28:51,  5.83s/it]
------ stderr -----
-Розташування SAM3:  23%|██▎       | 90/386 [08:17<29:08,  5.91s/it]
------ stderr -----
-Розташування SAM3:  24%|██▎       | 91/386 [08:23<28:26,  5.79s/it]
------ stderr -----
-Розташування SAM3:  24%|██▍       | 92/386 [08:29<28:32,  5.83s/it]
------ stderr -----
-Розташування SAM3:  24%|██▍       | 93/386 [08:35<28:59,  5.94s/it]
------ stderr -----
-Розташування SAM3:  24%|██▍       | 94/386 [08:41<29:14,  6.01s/it]
------ stderr -----
-Розташування SAM3:  25%|██▍       | 95/386 [08:47<29:08,  6.01s/it]
------ stderr -----
-Розташування SAM3:  25%|██▍       | 96/386 [08:52<28:01,  5.80s/it]
------ stderr -----
-Розташування SAM3:  25%|██▌       | 97/386 [08:58<27:37,  5.74s/it]
------ stderr -----
-Розташування SAM3:  25%|██▌       | 98/386 [09:04<28:03,  5.84s/it]
------ stderr -----
-Розташування SAM3:  26%|██▌       | 99/386 [09:09<26:45,  5.59s/it]
------ stderr -----
-Розташування SAM3:  26%|██▌       | 100/386 [09:15<26:57,  5.66s/it]
------ stderr -----
-Розташування SAM3:  26%|██▌       | 101/386 [09:21<27:11,  5.73s/it]
------ stderr -----
-Розташування SAM3:  26%|██▋       | 102/386 [09:27<27:37,  5.84s/it]
------ stderr -----
-Розташування SAM3:  27%|██▋       | 103/386 [09:33<27:46,  5.89s/it]
------ stderr -----
-Розташування SAM3:  27%|██▋       | 104/386 [09:38<27:15,  5.80s/it]
------ stderr -----
-Розташування SAM3:  27%|██▋       | 105/386 [09:44<27:27,  5.86s/it]
------ stderr -----
-Розташування SAM3:  27%|██▋       | 106/386 [09:51<28:07,  6.03s/it]
------ stderr -----
-Розташування SAM3:  28%|██▊       | 107/386 [09:56<26:51,  5.77s/it]
------ stderr -----
-Розташування SAM3:  28%|██▊       | 108/386 [10:00<23:44,  5.12s/it]
------ stderr -----
-Розташування SAM3:  28%|██▊       | 109/386 [10:03<21:40,  4.69s/it]
------ stderr -----
-Розташування SAM3:  28%|██▊       | 110/386 [10:07<20:21,  4.43s/it]
------ stderr -----
-Розташування SAM3:  29%|██▉       | 111/386 [10:11<20:15,  4.42s/it]
------ stderr -----
-Розташування SAM3:  29%|██▉       | 112/386 [10:15<18:30,  4.05s/it]
------ stderr -----
-Розташування SAM3:  29%|██▉       | 113/386 [10:20<19:52,  4.37s/it]
------ stderr -----
-Розташування SAM3:  30%|██▉       | 114/386 [10:24<19:50,  4.38s/it]
------ stderr -----
-Розташування SAM3:  30%|██▉       | 115/386 [10:29<20:21,  4.51s/it]
------ stderr -----
-Розташування SAM3:  30%|███       | 116/386 [10:35<22:09,  4.92s/it]
------ stderr -----
-Розташування SAM3:  30%|███       | 117/386 [10:40<22:27,  5.01s/it]
------ stderr -----
-Розташування SAM3:  31%|███       | 118/386 [10:43<18:59,  4.25s/it]
------ stderr -----
-Розташування SAM3:  31%|███       | 119/386 [10:46<18:03,  4.06s/it]
------ stderr -----
-Розташування SAM3:  31%|███       | 120/386 [10:51<18:25,  4.16s/it]
------ stderr -----
-Розташування SAM3:  31%|███▏      | 121/386 [10:56<20:16,  4.59s/it]
------ stderr -----
-Розташування SAM3:  32%|███▏      | 122/386 [11:02<21:39,  4.92s/it]
------ stderr -----
-Розташування SAM3:  32%|███▏      | 123/386 [11:07<22:19,  5.09s/it]
------ stderr -----
-Розташування SAM3:  32%|███▏      | 124/386 [11:10<18:51,  4.32s/it]
------ stderr -----
-Розташування SAM3:  32%|███▏      | 125/386 [11:15<19:40,  4.52s/it]
------ stderr -----
-Розташування SAM3:  33%|███▎      | 126/386 [11:19<19:11,  4.43s/it]
------ stderr -----
-Розташування SAM3:  33%|███▎      | 127/386 [11:23<18:02,  4.18s/it]
------ stderr -----
-Розташування SAM3:  33%|███▎      | 128/386 [11:28<19:16,  4.48s/it]
------ stderr -----
-Розташування SAM3:  33%|███▎      | 129/386 [11:31<17:33,  4.10s/it]
------ stderr -----
-Розташування SAM3:  34%|███▎      | 130/386 [11:35<16:50,  3.95s/it]
------ stderr -----
-Розташування SAM3:  34%|███▍      | 131/386 [11:39<16:50,  3.96s/it]
------ stderr -----
-Розташування SAM3:  34%|███▍      | 132/386 [11:43<16:50,  3.98s/it]
------ stderr -----
-Розташування SAM3:  34%|███▍      | 133/386 [11:47<16:40,  3.95s/it]
------ stderr -----
-Розташування SAM3:  35%|███▍      | 134/386 [11:52<18:33,  4.42s/it]
------ stderr -----
-Розташування SAM3:  35%|███▍      | 135/386 [11:58<20:36,  4.93s/it]
------ stderr -----
-Розташування SAM3:  35%|███▌      | 136/386 [12:03<20:14,  4.86s/it]
------ stderr -----
-Розташування SAM3:  35%|███▌      | 137/386 [12:07<19:19,  4.66s/it]
------ stderr -----
-Розташування SAM3:  36%|███▌      | 138/386 [12:12<19:32,  4.73s/it]
------ stderr -----
-Розташування SAM3:  36%|███▌      | 139/386 [12:17<19:25,  4.72s/it]
------ stderr -----
-Розташування SAM3:  36%|███▋      | 140/386 [12:20<18:06,  4.42s/it]
------ stderr -----
-Розташування SAM3:  37%|███▋      | 141/386 [12:27<20:34,  5.04s/it]
------ stderr -----
-Розташування SAM3:  37%|███▋      | 142/386 [12:32<21:03,  5.18s/it]
------ stderr -----
-Розташування SAM3:  37%|███▋      | 143/386 [12:37<20:16,  5.00s/it]
------ stderr -----
-Розташування SAM3:  37%|███▋      | 144/386 [12:41<18:28,  4.58s/it]
------ stderr -----
-Розташування SAM3:  38%|███▊      | 145/386 [12:45<18:18,  4.56s/it]
------ stderr -----
-Розташування SAM3:  38%|███▊      | 146/386 [12:50<18:09,  4.54s/it]
------ stderr -----
-Розташування SAM3:  38%|███▊      | 147/386 [12:54<17:47,  4.47s/it]
------ stderr -----
-Розташування SAM3:  38%|███▊      | 148/386 [12:59<18:08,  4.57s/it]
------ stderr -----
-Розташування SAM3:  39%|███▊      | 149/386 [13:03<17:14,  4.36s/it]
------ stderr -----
-Розташування SAM3:  39%|███▉      | 150/386 [13:08<18:17,  4.65s/it]
------ stderr -----
-Розташування SAM3:  39%|███▉      | 151/386 [13:14<20:07,  5.14s/it]
------ stderr -----
-Розташування SAM3:  39%|███▉      | 152/386 [13:19<19:53,  5.10s/it]
------ stderr -----
-Розташування SAM3:  40%|███▉      | 153/386 [13:23<18:31,  4.77s/it]
------ stderr -----
-Розташування SAM3:  40%|███▉      | 154/386 [13:28<18:21,  4.75s/it]
------ stderr -----
-Розташування SAM3:  40%|████      | 155/386 [13:30<14:46,  3.84s/it]
------ stderr -----
-Розташування SAM3:  40%|████      | 156/386 [13:34<15:07,  3.94s/it]
------ stderr -----
-Розташування SAM3:  41%|████      | 157/386 [13:36<13:24,  3.51s/it]
------ stderr -----
-Розташування SAM3:  41%|████      | 158/386 [13:41<14:14,  3.75s/it]
------ stderr -----
-Розташування SAM3:  41%|████      | 159/386 [13:45<14:35,  3.86s/it]
------ stderr -----
-Розташування SAM3:  41%|████▏     | 160/386 [13:49<15:34,  4.14s/it]
------ stderr -----
-Розташування SAM3:  42%|████▏     | 161/386 [13:55<16:36,  4.43s/it]
------ stderr -----
-Розташування SAM3:  42%|████▏     | 162/386 [14:00<17:36,  4.72s/it]
------ stderr -----
-Розташування SAM3:  42%|████▏     | 163/386 [14:04<16:57,  4.56s/it]
------ stderr -----
-Розташування SAM3:  42%|████▏     | 164/386 [14:07<15:22,  4.15s/it]
------ stderr -----
-Розташування SAM3:  43%|████▎     | 165/386 [14:12<15:34,  4.23s/it]
------ stderr -----
-Розташування SAM3:  43%|████▎     | 166/386 [14:15<14:48,  4.04s/it]
------ stderr -----
-Розташування SAM3:  43%|████▎     | 167/386 [14:20<15:28,  4.24s/it]
------ stderr -----
-Розташування SAM3:  44%|████▎     | 168/386 [14:25<16:07,  4.44s/it]
------ stderr -----
-Розташування SAM3:  44%|████▍     | 169/386 [14:30<16:19,  4.51s/it]
------ stderr -----
-Розташування SAM3:  44%|████▍     | 170/386 [14:33<15:29,  4.30s/it]
------ stderr -----
-Розташування SAM3:  44%|████▍     | 171/386 [14:37<14:52,  4.15s/it]
------ stderr -----
-Розташування SAM3:  45%|████▍     | 172/386 [14:42<15:24,  4.32s/it]
------ stderr -----
-Розташування SAM3:  45%|████▍     | 173/386 [14:47<15:55,  4.49s/it]
------ stderr -----
-Розташування SAM3:  45%|████▌     | 174/386 [14:52<16:18,  4.62s/it]
------ stderr -----
-Розташування SAM3:  45%|████▌     | 175/386 [14:56<15:22,  4.37s/it]
------ stderr -----
-Розташування SAM3:  46%|████▌     | 176/386 [15:01<16:35,  4.74s/it]
------ stderr -----
-Розташування SAM3:  46%|████▌     | 177/386 [15:05<15:50,  4.55s/it]
------ stderr -----
-Розташування SAM3:  46%|████▌     | 178/386 [15:08<14:15,  4.11s/it]
------ stderr -----
-Розташування SAM3:  46%|████▋     | 179/386 [15:11<12:56,  3.75s/it]
------ stderr -----
-Розташування SAM3:  47%|████▋     | 180/386 [15:15<13:07,  3.82s/it]
------ stderr -----
-Розташування SAM3:  47%|████▋     | 181/386 [15:20<13:33,  3.97s/it]
------ stderr -----
-Розташування SAM3:  47%|████▋     | 182/386 [15:25<14:38,  4.31s/it]
------ stderr -----
-Розташування SAM3:  47%|████▋     | 183/386 [15:29<14:39,  4.33s/it]
------ stderr -----
-Розташування SAM3:  48%|████▊     | 184/386 [15:33<14:03,  4.18s/it]
------ stderr -----
-Розташування SAM3:  48%|████▊     | 185/386 [15:37<14:17,  4.27s/it]
------ stderr -----
-Розташування SAM3:  48%|████▊     | 186/386 [15:41<13:28,  4.04s/it]
------ stderr -----
-Розташування SAM3:  48%|████▊     | 187/386 [15:46<14:21,  4.33s/it]
------ stderr -----
-Розташування SAM3:  49%|████▊     | 188/386 [15:50<13:57,  4.23s/it]
------ stderr -----
-Розташування SAM3:  49%|████▉     | 189/386 [15:54<13:22,  4.07s/it]
------ stderr -----
-Розташування SAM3:  49%|████▉     | 190/386 [15:59<14:18,  4.38s/it]
------ stderr -----
-Розташування SAM3:  49%|████▉     | 191/386 [16:03<13:51,  4.26s/it]
------ stderr -----
-Розташування SAM3:  50%|████▉     | 192/386 [16:06<12:27,  3.86s/it]
------ stderr -----
-Розташування SAM3:  50%|█████     | 193/386 [16:08<11:28,  3.57s/it]
------ stderr -----
-Розташування SAM3:  50%|█████     | 194/386 [16:13<12:12,  3.82s/it]
------ stderr -----
-Розташування SAM3:  51%|█████     | 195/386 [16:17<12:08,  3.81s/it]
------ stderr -----
-Розташування SAM3:  51%|█████     | 196/386 [16:21<12:15,  3.87s/it]
------ stderr -----
-Розташування SAM3:  51%|█████     | 197/386 [16:26<13:09,  4.17s/it]
------ stderr -----
-Розташування SAM3:  51%|█████▏    | 198/386 [16:30<13:35,  4.34s/it]
------ stderr -----
-Розташування SAM3:  52%|█████▏    | 199/386 [16:35<13:50,  4.44s/it]
------ stderr -----
-Розташування SAM3:  52%|█████▏    | 200/386 [16:39<13:21,  4.31s/it]
------ stderr -----
-Розташування SAM3:  52%|█████▏    | 201/386 [16:43<13:22,  4.34s/it]
------ stderr -----
-Розташування SAM3:  52%|█████▏    | 202/386 [16:48<13:43,  4.48s/it]
------ stderr -----
-Розташування SAM3:  53%|█████▎    | 203/386 [16:51<12:34,  4.12s/it]
------ stderr -----
-Розташування SAM3:  53%|█████▎    | 204/386 [16:56<13:18,  4.39s/it]
------ stderr -----
-Розташування SAM3:  53%|█████▎    | 205/386 [17:01<13:19,  4.42s/it]
------ stderr -----
-Розташування SAM3:  53%|█████▎    | 206/386 [17:06<13:41,  4.57s/it]
------ stderr -----
-Розташування SAM3:  54%|█████▎    | 207/386 [17:12<15:15,  5.12s/it]
------ stderr -----
-Розташування SAM3:  54%|█████▍    | 208/386 [17:17<14:42,  4.96s/it]
------ stderr -----
-Розташування SAM3:  54%|█████▍    | 209/386 [17:22<14:45,  5.00s/it]
------ stderr -----
-Розташування SAM3:  54%|█████▍    | 210/386 [17:26<13:36,  4.64s/it]
------ stderr -----
-Розташування SAM3:  55%|█████▍    | 211/386 [17:31<13:46,  4.72s/it]
------ stderr -----
-Розташування SAM3:  55%|█████▍    | 212/386 [17:35<13:30,  4.66s/it]
------ stderr -----
-Розташування SAM3:  55%|█████▌    | 213/386 [17:41<14:19,  4.97s/it]
------ stderr -----
-Розташування SAM3:  55%|█████▌    | 214/386 [17:45<13:24,  4.68s/it]
------ stderr -----
-Розташування SAM3:  56%|█████▌    | 215/386 [17:49<13:10,  4.62s/it]
------ stderr -----
-Розташування SAM3:  56%|█████▌    | 216/386 [17:54<13:15,  4.68s/it]
------ stderr -----
-Розташування SAM3:  56%|█████▌    | 217/386 [17:59<13:36,  4.83s/it]
------ stderr -----
-Розташування SAM3:  56%|█████▋    | 218/386 [18:03<12:19,  4.40s/it]
------ stderr -----
-Розташування SAM3:  57%|█████▋    | 219/386 [18:08<12:40,  4.55s/it]
------ stderr -----
-Розташування SAM3:  57%|█████▋    | 220/386 [18:12<12:18,  4.45s/it]
------ stderr -----
-Розташування SAM3:  57%|█████▋    | 221/386 [18:16<11:51,  4.31s/it]
------ stderr -----
-Розташування SAM3:  58%|█████▊    | 222/386 [18:20<11:51,  4.34s/it]
------ stderr -----
-Розташування SAM3:  58%|█████▊    | 223/386 [18:24<11:35,  4.27s/it]
------ stderr -----
-Розташування SAM3:  58%|█████▊    | 224/386 [18:29<11:37,  4.31s/it]
------ stderr -----
-Розташування SAM3:  58%|█████▊    | 225/386 [18:33<11:42,  4.36s/it]
------ stderr -----
-Розташування SAM3:  59%|█████▊    | 226/386 [18:37<11:25,  4.28s/it]
------ stderr -----
-Розташування SAM3:  59%|█████▉    | 227/386 [18:41<11:02,  4.17s/it]
------ stderr -----
-Розташування SAM3:  59%|█████▉    | 228/386 [18:46<11:14,  4.27s/it]
------ stderr -----
-Розташування SAM3:  59%|█████▉    | 229/386 [18:50<11:30,  4.40s/it]
------ stderr -----
-Розташування SAM3:  60%|█████▉    | 230/386 [18:56<12:08,  4.67s/it]
------ stderr -----
-Розташування SAM3:  60%|█████▉    | 231/386 [19:02<13:00,  5.03s/it]
------ stderr -----
-Розташування SAM3:  60%|██████    | 232/386 [19:07<13:12,  5.15s/it]
------ stderr -----
-Розташування SAM3:  60%|██████    | 233/386 [19:11<12:19,  4.83s/it]
------ stderr -----
-Розташування SAM3:  61%|██████    | 234/386 [19:15<11:50,  4.67s/it]
------ stderr -----
-Розташування SAM3:  61%|██████    | 235/386 [19:20<11:28,  4.56s/it]
------ stderr -----
-Розташування SAM3:  61%|██████    | 236/386 [19:25<12:01,  4.81s/it]
------ stderr -----
-Розташування SAM3:  61%|██████▏   | 237/386 [19:31<12:55,  5.20s/it]
------ stderr -----
-Розташування SAM3:  62%|██████▏   | 238/386 [19:37<12:53,  5.23s/it]
------ stderr -----
-Розташування SAM3:  62%|██████▏   | 239/386 [19:41<12:16,  5.01s/it]
------ stderr -----
-Розташування SAM3:  62%|██████▏   | 240/386 [19:47<12:41,  5.22s/it]
------ stderr -----
-Розташування SAM3:  62%|██████▏   | 241/386 [19:51<12:13,  5.06s/it]
------ stderr -----
-Розташування SAM3:  63%|██████▎   | 242/386 [19:56<11:32,  4.81s/it]
------ stderr -----
-Розташування SAM3:  63%|██████▎   | 243/386 [20:02<12:14,  5.13s/it]
------ stderr -----
-Розташування SAM3:  63%|██████▎   | 244/386 [20:06<11:41,  4.94s/it]
------ stderr -----
-Розташування SAM3:  63%|██████▎   | 245/386 [20:11<11:51,  5.05s/it]
------ stderr -----
-Розташування SAM3:  64%|██████▎   | 246/386 [20:18<12:34,  5.39s/it]
------ stderr -----
-Розташування SAM3:  64%|██████▍   | 247/386 [20:24<13:20,  5.76s/it]
------ stderr -----
-Розташування SAM3:  64%|██████▍   | 248/386 [20:29<12:47,  5.56s/it]
------ stderr -----
-Розташування SAM3:  65%|██████▍   | 249/386 [20:35<12:59,  5.69s/it]
------ stderr -----
-Розташування SAM3:  65%|██████▍   | 250/386 [20:41<13:02,  5.75s/it]
------ stderr -----
-Розташування SAM3:  65%|██████▌   | 251/386 [20:47<12:42,  5.65s/it]
------ stderr -----
-Розташування SAM3:  65%|██████▌   | 252/386 [20:53<12:55,  5.78s/it]
------ stderr -----
-Розташування SAM3:  66%|██████▌   | 253/386 [20:58<12:29,  5.64s/it]
------ stderr -----
-Розташування SAM3:  66%|██████▌   | 254/386 [21:04<12:23,  5.63s/it]
------ stderr -----
-Розташування SAM3:  66%|██████▌   | 255/386 [21:10<12:47,  5.86s/it]
------ stderr -----
-Розташування SAM3:  66%|██████▋   | 256/386 [21:16<12:50,  5.93s/it]
------ stderr -----
-Розташування SAM3:  67%|██████▋   | 257/386 [21:21<12:05,  5.62s/it]
------ stderr -----
-Розташування SAM3:  67%|██████▋   | 258/386 [21:26<11:31,  5.41s/it]
------ stderr -----
-Розташування SAM3:  67%|██████▋   | 259/386 [21:32<11:41,  5.53s/it]
------ stderr -----
-Розташування SAM3:  67%|██████▋   | 260/386 [21:36<10:42,  5.10s/it]
------ stderr -----
-Розташування SAM3:  68%|██████▊   | 261/386 [21:41<10:48,  5.19s/it]
------ stderr -----
-Розташування SAM3:  68%|██████▊   | 262/386 [21:46<10:36,  5.13s/it]
------ stderr -----
-Розташування SAM3:  68%|██████▊   | 263/386 [21:50<09:49,  4.79s/it]
------ stderr -----
-Розташування SAM3:  68%|██████▊   | 264/386 [21:55<09:52,  4.85s/it]
------ stderr -----
-Розташування SAM3:  69%|██████▊   | 265/386 [21:59<09:09,  4.54s/it]
------ stderr -----
-Розташування SAM3:  69%|██████▉   | 266/386 [22:04<09:17,  4.65s/it]
------ stderr -----
-Розташування SAM3:  69%|██████▉   | 267/386 [22:09<09:32,  4.81s/it]
------ stderr -----
-Розташування SAM3:  69%|██████▉   | 268/386 [22:14<09:16,  4.72s/it]
------ stderr -----
-Розташування SAM3:  70%|██████▉   | 269/386 [22:19<09:43,  4.98s/it]
------ stderr -----
-Розташування SAM3:  70%|██████▉   | 270/386 [22:24<09:45,  5.05s/it]
------ stderr -----
-Розташування SAM3:  70%|███████   | 271/386 [22:30<09:52,  5.16s/it]
------ stderr -----
-Розташування SAM3:  70%|███████   | 272/386 [22:37<10:43,  5.65s/it]
------ stderr -----
-Розташування SAM3:  71%|███████   | 273/386 [22:43<10:53,  5.79s/it]
------ stderr -----
-Розташування SAM3:  71%|███████   | 274/386 [22:49<11:08,  5.97s/it]
------ stderr -----
-Розташування SAM3:  71%|███████   | 275/386 [22:54<10:33,  5.71s/it]
------ stderr -----
-Розташування SAM3:  72%|███████▏  | 276/386 [22:58<09:35,  5.23s/it]
------ stderr -----
-Розташування SAM3:  72%|███████▏  | 277/386 [23:03<09:22,  5.16s/it]
------ stderr -----
-Розташування SAM3:  72%|███████▏  | 278/386 [23:08<09:01,  5.02s/it]
------ stderr -----
-Розташування SAM3:  72%|███████▏  | 279/386 [23:13<08:46,  4.92s/it]
------ stderr -----
-Розташування SAM3:  73%|███████▎  | 280/386 [23:17<08:12,  4.65s/it]
------ stderr -----
-Розташування SAM3:  73%|███████▎  | 281/386 [23:21<07:44,  4.42s/it]
------ stderr -----
-Розташування SAM3:  73%|███████▎  | 282/386 [23:24<07:17,  4.20s/it]
------ stderr -----
-Розташування SAM3:  73%|███████▎  | 283/386 [23:29<07:19,  4.26s/it]
------ stderr -----
-Розташування SAM3:  74%|███████▎  | 284/386 [23:34<07:37,  4.48s/it]
------ stderr -----
-Розташування SAM3:  74%|███████▍  | 285/386 [23:38<07:21,  4.37s/it]
------ stderr -----
-Розташування SAM3:  74%|███████▍  | 286/386 [23:42<07:20,  4.41s/it]
------ stderr -----
-Розташування SAM3:  74%|███████▍  | 287/386 [23:48<07:55,  4.80s/it]
------ stderr -----
-Розташування SAM3:  75%|███████▍  | 288/386 [23:52<07:14,  4.44s/it]
------ stderr -----
-Розташування SAM3:  75%|███████▍  | 289/386 [23:55<06:54,  4.27s/it]
------ stderr -----
-Розташування SAM3:  75%|███████▌  | 290/386 [24:00<07:05,  4.43s/it]
------ stderr -----
-Розташування SAM3:  75%|███████▌  | 291/386 [24:05<07:14,  4.57s/it]
------ stderr -----
-Розташування SAM3:  76%|███████▌  | 292/386 [24:07<05:57,  3.80s/it]
------ stderr -----
-Розташування SAM3:  76%|███████▌  | 293/386 [24:12<06:35,  4.25s/it]
------ stderr -----
-Розташування SAM3:  76%|███████▌  | 294/386 [24:17<06:40,  4.35s/it]
------ stderr -----
-Розташування SAM3:  76%|███████▋  | 295/386 [24:23<07:07,  4.70s/it]
------ stderr -----
-Розташування SAM3:  77%|███████▋  | 296/386 [24:28<07:24,  4.94s/it]
------ stderr -----
-Розташування SAM3:  77%|███████▋  | 297/386 [24:33<07:21,  4.96s/it]
------ stderr -----
-Розташування SAM3:  77%|███████▋  | 298/386 [24:39<07:35,  5.18s/it]
------ stderr -----
-Розташування SAM3:  77%|███████▋  | 299/386 [24:44<07:28,  5.16s/it]
------ stderr -----
-Розташування SAM3:  78%|███████▊  | 300/386 [24:47<06:27,  4.51s/it]
------ stderr -----
-Розташування SAM3:  78%|███████▊  | 301/386 [24:51<06:13,  4.39s/it]
------ stderr -----
-Розташування SAM3:  78%|███████▊  | 302/386 [24:55<06:03,  4.33s/it]
------ stderr -----
-Розташування SAM3:  78%|███████▊  | 303/386 [25:00<06:21,  4.59s/it]
------ stderr -----
-Розташування SAM3:  79%|███████▉  | 304/386 [25:04<06:02,  4.41s/it]
------ stderr -----
-Розташування SAM3:  79%|███████▉  | 305/386 [25:06<04:56,  3.66s/it]
------ stderr -----
-Розташування SAM3:  79%|███████▉  | 306/386 [25:10<05:01,  3.77s/it]
------ stderr -----
-Розташування SAM3:  80%|███████▉  | 307/386 [25:16<05:40,  4.31s/it]
------ stderr -----
-Розташування SAM3:  80%|███████▉  | 308/386 [25:20<05:21,  4.13s/it]
------ stderr -----
-Розташування SAM3:  80%|████████  | 309/386 [25:25<05:42,  4.45s/it]
------ stderr -----
-Розташування SAM3:  80%|████████  | 310/386 [25:30<05:55,  4.68s/it]
------ stderr -----
-Розташування SAM3:  81%|████████  | 311/386 [25:35<05:55,  4.74s/it]
------ stderr -----
-Розташування SAM3:  81%|████████  | 312/386 [25:39<05:43,  4.64s/it]
------ stderr -----
-Розташування SAM3:  81%|████████  | 313/386 [25:45<05:55,  4.87s/it]
------ stderr -----
-Розташування SAM3:  81%|████████▏ | 314/386 [25:51<06:27,  5.39s/it]
------ stderr -----
-Розташування SAM3:  82%|████████▏ | 315/386 [25:56<06:16,  5.30s/it]
------ stderr -----
-Розташування SAM3:  82%|████████▏ | 316/386 [26:01<05:52,  5.03s/it]
------ stderr -----
-Розташування SAM3:  82%|████████▏ | 317/386 [26:06<05:44,  4.99s/it]
------ stderr -----
-Розташування SAM3:  82%|████████▏ | 318/386 [26:10<05:23,  4.75s/it]
------ stderr -----
-Розташування SAM3:  83%|████████▎ | 319/386 [26:15<05:23,  4.83s/it]
------ stderr -----
-Розташування SAM3:  83%|████████▎ | 320/386 [26:20<05:17,  4.82s/it]
------ stderr -----
-Розташування SAM3:  83%|████████▎ | 321/386 [26:25<05:24,  5.00s/it]
------ stderr -----
-Розташування SAM3:  83%|████████▎ | 322/386 [26:29<05:04,  4.75s/it]
------ stderr -----
-Розташування SAM3:  84%|████████▎ | 323/386 [26:35<05:10,  4.92s/it]
------ stderr -----
-Розташування SAM3:  84%|████████▍ | 324/386 [26:39<04:49,  4.67s/it]
------ stderr -----
-Розташування SAM3:  84%|████████▍ | 325/386 [26:43<04:41,  4.62s/it]
------ stderr -----
-Розташування SAM3:  84%|████████▍ | 326/386 [26:47<04:20,  4.34s/it]
------ stderr -----
-Розташування SAM3:  85%|████████▍ | 327/386 [26:52<04:35,  4.66s/it]
------ stderr -----
-Розташування SAM3:  85%|████████▍ | 328/386 [26:55<03:54,  4.04s/it]
------ stderr -----
-Розташування SAM3:  85%|████████▌ | 329/386 [26:58<03:43,  3.91s/it]
------ stderr -----
-Розташування SAM3:  85%|████████▌ | 330/386 [27:03<03:43,  3.99s/it]
------ stderr -----
-Розташування SAM3:  86%|████████▌ | 331/386 [27:07<03:53,  4.24s/it]
------ stderr -----
-Розташування SAM3:  86%|████████▌ | 332/386 [27:11<03:41,  4.11s/it]
------ stderr -----
-Розташування SAM3:  86%|████████▋ | 333/386 [27:17<04:01,  4.56s/it]
------ stderr -----
-Розташування SAM3:  87%|████████▋ | 334/386 [27:22<04:00,  4.63s/it]
------ stderr -----
-Розташування SAM3:  87%|████████▋ | 335/386 [27:26<03:55,  4.62s/it]
------ stderr -----
-Розташування SAM3:  87%|████████▋ | 336/386 [27:31<03:47,  4.55s/it]
------ stderr -----
-Розташування SAM3:  87%|████████▋ | 337/386 [27:36<03:52,  4.75s/it]
------ stderr -----
-Розташування SAM3:  88%|████████▊ | 338/386 [27:41<04:00,  5.00s/it]
------ stderr -----
-Розташування SAM3:  88%|████████▊ | 339/386 [27:46<03:46,  4.82s/it]
------ stderr -----
-Розташування SAM3:  88%|████████▊ | 340/386 [27:51<03:45,  4.90s/it]
------ stderr -----
-Розташування SAM3:  88%|████████▊ | 341/386 [27:55<03:33,  4.75s/it]
------ stderr -----
-Розташування SAM3:  89%|████████▊ | 342/386 [27:59<03:15,  4.44s/it]
------ stderr -----
-Розташування SAM3:  89%|████████▉ | 343/386 [28:04<03:13,  4.49s/it]
------ stderr -----
-Розташування SAM3:  89%|████████▉ | 344/386 [28:09<03:15,  4.64s/it]
------ stderr -----
-Розташування SAM3:  89%|████████▉ | 345/386 [28:13<03:01,  4.42s/it]
------ stderr -----
-Розташування SAM3:  90%|████████▉ | 346/386 [28:17<02:57,  4.44s/it]
------ stderr -----
-Розташування SAM3:  90%|████████▉ | 347/386 [28:21<02:42,  4.16s/it]
------ stderr -----
-Розташування SAM3:  90%|█████████ | 348/386 [28:25<02:40,  4.23s/it]
------ stderr -----
-Розташування SAM3:  90%|█████████ | 349/386 [28:29<02:31,  4.10s/it]
------ stderr -----
-Розташування SAM3:  91%|█████████ | 350/386 [28:33<02:24,  4.01s/it]
------ stderr -----
-Розташування SAM3:  91%|█████████ | 351/386 [28:37<02:29,  4.28s/it]
------ stderr -----
-Розташування SAM3:  91%|█████████ | 352/386 [28:41<02:14,  3.95s/it]
------ stderr -----
-Розташування SAM3:  91%|█████████▏| 353/386 [28:44<02:06,  3.85s/it]
------ stderr -----
-Розташування SAM3:  92%|█████████▏| 354/386 [28:48<02:01,  3.81s/it]
------ stderr -----
-Розташування SAM3:  92%|█████████▏| 355/386 [28:53<02:07,  4.10s/it]
------ stderr -----
-Розташування SAM3:  92%|█████████▏| 356/386 [28:57<02:05,  4.19s/it]
------ stderr -----
-Розташування SAM3:  92%|█████████▏| 357/386 [29:01<01:59,  4.10s/it]
------ stderr -----
-Розташування SAM3:  93%|█████████▎| 358/386 [29:06<02:05,  4.49s/it]
------ stderr -----
-Розташування SAM3:  93%|█████████▎| 359/386 [29:10<01:57,  4.35s/it]
------ stderr -----
-Розташування SAM3:  93%|█████████▎| 360/386 [29:16<02:00,  4.63s/it]
------ stderr -----
-Розташування SAM3:  94%|█████████▎| 361/386 [29:20<01:50,  4.41s/it]
------ stderr -----
-Розташування SAM3:  94%|█████████▍| 362/386 [29:23<01:37,  4.08s/it]
------ stderr -----
-Розташування SAM3:  94%|█████████▍| 363/386 [29:28<01:41,  4.41s/it]
------ stderr -----
-Розташування SAM3:  94%|█████████▍| 364/386 [29:33<01:39,  4.50s/it]
------ stderr -----
-Розташування SAM3:  95%|█████████▍| 365/386 [29:36<01:25,  4.08s/it]
------ stderr -----
-Розташування SAM3:  95%|█████████▍| 366/386 [29:41<01:24,  4.23s/it]
------ stderr -----
-Розташування SAM3:  95%|█████████▌| 367/386 [29:46<01:29,  4.70s/it]
------ stderr -----
-Розташування SAM3:  95%|█████████▌| 368/386 [29:52<01:31,  5.07s/it]
------ stderr -----
-Розташування SAM3:  96%|█████████▌| 369/386 [29:57<01:26,  5.07s/it]
------ stderr -----
-Розташування SAM3:  96%|█████████▌| 370/386 [30:02<01:21,  5.08s/it]
------ stderr -----
-Розташування SAM3:  96%|█████████▌| 371/386 [30:07<01:14,  4.94s/it]
------ stderr -----
-Розташування SAM3:  96%|█████████▋| 372/386 [30:10<01:01,  4.38s/it]
------ stderr -----
-Розташування SAM3:  97%|█████████▋| 373/386 [30:14<00:53,  4.09s/it]
------ stderr -----
-Розташування SAM3:  97%|█████████▋| 374/386 [30:18<00:52,  4.34s/it]
------ stderr -----
-Розташування SAM3:  97%|█████████▋| 375/386 [30:22<00:46,  4.23s/it]
------ stderr -----
-Розташування SAM3:  97%|█████████▋| 376/386 [30:26<00:41,  4.10s/it]
------ stderr -----
-Розташування SAM3:  98%|█████████▊| 377/386 [30:29<00:33,  3.74s/it]
------ stderr -----
-Розташування SAM3:  98%|█████████▊| 378/386 [30:35<00:33,  4.24s/it]
------ stderr -----
-Розташування SAM3:  98%|█████████▊| 379/386 [30:39<00:30,  4.32s/it]
------ stderr -----
-Розташування SAM3:  98%|█████████▊| 380/386 [30:44<00:26,  4.40s/it]
------ stderr -----
-Розташування SAM3:  99%|█████████▊| 381/386 [30:49<00:23,  4.73s/it]
------ stderr -----
-Розташування SAM3:  99%|█████████▉| 382/386 [30:53<00:17,  4.36s/it]
------ stderr -----
-Розташування SAM3:  99%|█████████▉| 383/386 [30:58<00:13,  4.56s/it]
------ stderr -----
-Розташування SAM3:  99%|█████████▉| 384/386 [31:03<00:09,  4.68s/it]
------ stderr -----
-Розташування SAM3: 100%|█████████▉| 385/386 [31:09<00:05,  5.11s/it]
------ stderr -----
-Розташування SAM3: 100%|██████████| 386/386 [31:13<00:00,  4.90s/it]
------ stderr -----
-Розташування SAM3: 100%|██████████| 386/386 [31:13<00:00,  4.85s/it]
------ stderr -----
-
-------------------
-
-[0;31m---------------------------------------------------------------------------[0m
-[0;31mValueError[0m                                Traceback (most recent call last)
-Cell [0;32mIn[10], line 27[0m
-[1;32m     25[0m layout_scores[key] [38;5;241m=[39m values
-[1;32m     26[0m layout_times[key] [38;5;241m=[39m np[38;5;241m.[39masarray(info[[38;5;124m"[39m[38;5;124mtimes[39m[38;5;124m"[39m]) [38;5;241m+[39m np[38;5;241m.[39masarray(seconds)
-[0;32m---> 27[0m item [38;5;241m=[39m [43mevaluate[49m[43m([49m[43mvalues[49m[43m,[49m[43m [49m[43mlayout_times[49m[43m[[49m[43mkey[49m[43m][49m[43m)[49m
-[1;32m     28[0m item[38;5;241m.[39mupdate(kind[38;5;241m=[39m[38;5;124m"[39m[38;5;124msegmentation[39m[38;5;124m"[39m, segmentation_method[38;5;241m=[39mmodel, layout_timing[38;5;241m=[39mtiming(seconds))
-[1;32m     29[0m layout_values [38;5;241m=[39m np[38;5;241m.[39masarray(values)
-
-Cell [0;32mIn[2], line 155[0m, in [0;36mevaluate[0;34m(scores, seconds)[0m
-[1;32m    153[0m values [38;5;241m=[39m np[38;5;241m.[39masarray(values, dtype[38;5;241m=[39m[38;5;28mfloat[39m)
-[1;32m    154[0m [38;5;28;01mif[39;00m [38;5;28mlen[39m(values) [38;5;241m!=[39m [38;5;28mlen[39m(candidates) [38;5;129;01mor[39;00m [38;5;129;01mnot[39;00m np[38;5;241m.[39misfinite(values)[38;5;241m.[39mall():
-[0;32m--> 155[0m     [38;5;28;01mraise[39;00m [38;5;167;01mValueError[39;00m([38;5;124mf[39m[38;5;124m"[39m[38;5;124mInvalid scores for [39m[38;5;132;01m{[39;00mquery[38;5;241m.[39mname[38;5;132;01m}[39;00m[38;5;124m"[39m)
-[1;32m    156[0m correct [38;5;241m=[39m [38;5;28mnext[39m(j [38;5;28;01mfor[39;00m j, c [38;5;129;01min[39;00m [38;5;28menumerate[39m(candidates) [38;5;28;01mif[39;00m c[38;5;241m.[39mname[38;5;241m.[39mendswith([38;5;124m"[39m[38;5;124m_r.png[39m[38;5;124m"[39m))
-[1;32m    157[0m score [38;5;241m=[39m values[correct]
-
-[0;31mValueError[0m: Invalid scores for s006.png
-

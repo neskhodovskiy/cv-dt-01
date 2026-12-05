@@ -34,16 +34,39 @@ class Segmenter:
         return all(name in self.masks for name in image_names)
 
 
+# Моделі, у яких id2label у конфігурації не відповідає фактичному виходу (маски від цього не змінюються,
+# тому поправка живе тут, а не в pipeline/segmentation.py, хеш якого входить у ключ кешу масок).
+# IgorNer/segformer-b5-loveda видає сирі номери класів LoveDA, де 0 — «немає даних», а конфігурація
+# підписує їх зі зсувом на один: вода виходить як «barren», забудова — як «road», дороги — як «water».
+# Встановлено за масками кадрів UAV-VisLoc і за IoU 0,998 «background» у журналі навчання моделі
+# (так поводиться лише клас «немає даних»). Індекс 6 охоплює рослинність загалом; окремого класу угідь немає.
+LABEL_CORRECTIONS = {
+    "IgorNer/segformer-b5-loveda": {0: "ignore", 1: "background", 2: "building", 3: "road",
+                                    4: "water", 5: "barren", 6: "vegetation"},
+}
+
+
+def model_labels(model_id, revision):
+    """{номер класу: назва} для SegFormer з урахуванням LABEL_CORRECTIONS."""
+    if model_id in LABEL_CORRECTIONS:
+        return dict(LABEL_CORRECTIONS[model_id])
+    return segformer_labels(model_id, revision)
+
+
 def unknown_label(labels):
-    """Клас «фон/ігнорувати», якщо модель його має: такі пікселі не підтверджують і не спростовують клас."""
-    ids = class_ids(labels, ("background", "ignore", "unlabeled"))
-    return ids[0] if ids else None
+    """Клас «фон/ігнорувати», якщо модель його має: такі пікселі не підтверджують і не спростовують клас.
+    «ignore»/«unlabeled» мають перевагу над «background»."""
+    for names in (("ignore", "unlabeled"), ("background",)):
+        ids = class_ids(labels, names)
+        if ids:
+            return ids[0]
+    return None
 
 
 def describe_segmenters(exp, segformer, sam3):
     """{назва: Segmenter} для SegFormer і (якщо запускався) SAM3."""
     excluded = exp.cfg.SEMANTIC_EXCLUDED_CLASSES
-    labels = segformer_labels(exp.cfg.SEGFORMER_MODEL, segformer.revision)
+    labels = model_labels(exp.cfg.SEGFORMER_MODEL, segformer.revision)
     segmenters = {"SegFormer": Segmenter("SegFormer", segformer.masks, labels, unknown_label(labels),
                                          class_ids(labels, excluded), segformer.times["SegFormer"])}
     if sam3.scores:

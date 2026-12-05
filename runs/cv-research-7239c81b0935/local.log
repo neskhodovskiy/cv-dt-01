@@ -1,0 +1,23 @@
+2026-12-01 21:58:25,818 INFO Waiting for direct SSH on pod vi3ky1iq1we552 (startup timeout 180s)
+2026-12-01 21:58:26,736 INFO SSH attempt 1: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=179s
+2026-12-01 21:58:26,736 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 21:58:32,437 INFO SSH attempt 2: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=173s
+2026-12-01 21:58:32,437 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 21:58:38,103 INFO SSH attempt 3: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=167s
+2026-12-01 21:58:38,103 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 21:58:43,731 INFO SSH attempt 4: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=162s
+2026-12-01 21:58:43,732 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 21:58:49,406 INFO SSH attempt 5: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=156s
+2026-12-01 21:58:49,406 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 21:58:54,957 INFO SSH attempt 6: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=150s
+2026-12-01 21:58:54,957 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 21:59:00,696 INFO SSH attempt 7: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=145s
+2026-12-01 21:59:00,696 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 21:59:06,465 INFO SSH attempt 8: pod status=RUNNING, rate=$0.280/h, direct=True, proxy=True, time left=139s
+2026-12-01 21:59:06,465 INFO Connecting to root@213.173.108.5:19792 using /Users/serhiy/.ssh/id_ed25519_2026
+2026-12-01 21:59:07,524 INFO SSH authenticated successfully; starting remote work
+2026-12-01 21:59:08,500 INFO Cloning repository branch main
+2026-12-01 21:59:10,486 INFO Repository cloned; uploading worker
+2026-12-01 21:59:12,658 INFO Starting dependency installation and notebook execution
+2026-12-01 23:58:50,940 INFO Retrieving available artifacts before termination
+2026-12-01 23:58:58,065 INFO Terminating pod vi3ky1iq1we552

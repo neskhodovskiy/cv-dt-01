@@ -1,0 +1,15 @@
+2026-12-04 19:29:33,046 INFO Waiting for direct SSH on pod gyhjszugo3jlhv (startup timeout 180s)
+2026-12-04 19:29:33,716 INFO SSH attempt 1: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=179s
+2026-12-04 19:29:33,717 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-04 19:29:39,526 INFO SSH attempt 2: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=173s
+2026-12-04 19:29:39,526 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-04 19:29:45,718 INFO SSH attempt 3: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=167s
+2026-12-04 19:29:45,718 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-04 19:29:51,347 INFO SSH attempt 4: pod status=RUNNING, rate=$0.280/h, direct=True, proxy=True, time left=161s
+2026-12-04 19:29:51,348 INFO Connecting to root@213.173.108.19:12084 using /Users/serhiy/.ssh/id_ed25519_2026
+2026-12-04 19:29:52,288 INFO SSH authenticated successfully; starting remote work
+2026-12-04 19:29:53,288 INFO Cloning repository branch main
+2026-12-04 19:29:55,942 INFO Repository cloned; uploading worker
+2026-12-04 19:29:58,406 INFO Starting dependency installation and notebook execution
+2026-12-04 22:48:18,250 INFO Retrieving available artifacts before termination
+2026-12-04 22:48:33,469 INFO Terminating pod gyhjszugo3jlhv

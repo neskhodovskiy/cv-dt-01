@@ -4,6 +4,9 @@
 preparation
 results.json
 data
-/runs/
+# Результати прогонів RunPod зберігаються в git; службові файли оренди — ні.
+/runs/*/known_hosts
+/runs/*/pod_id.txt
+/runs/*/volume_id.txt
 /dataset/
 /dataset.zip

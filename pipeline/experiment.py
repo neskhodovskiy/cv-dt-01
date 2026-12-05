@@ -47,8 +47,6 @@ def validate_settings(cfg):
     assert cfg.LAYOUT_SCALES and all(0 < s <= 1 for s in cfg.LAYOUT_SCALES)
     assert cfg.LAYOUT_ANGLES and 0 < cfg.LAYOUT_MIN_OVERLAP <= 1
     assert set(cfg.STRENGTH_LIGHTGLUE) <= {"ALIKED", "SuperPoint"}
-    if cfg.CONFIRMATION:
-        assert 1 <= cfg.SHORTLIST_K < cfg.SHORTLIST_BASELINE_K <= CANDIDATES_PER_QUERY
 
 
 def configure_runtime(cfg):
@@ -301,6 +299,3 @@ class Experiment:
         return {"metrics": {k: float(np.mean([row["metrics"][k] for row in rows])) for k in METRICS},
                 "split_metrics": split_metrics(rows, self.split),
                 "timing": timing(seconds), "queries": rows}
-
-    def query_names(self):
-        return [query.name for query, _ in self.groups]

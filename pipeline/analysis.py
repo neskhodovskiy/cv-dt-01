@@ -1,5 +1,5 @@
 """Аналіз результатів: взаємодоповнюваність (4), сегментація проти матчера (5), значущість на test (6),
-підгрупи (6.1), сила матчера (6.2) і підтвердження на всіх запитах (6.3)."""
+підгрупи (6.1) і сила матчера (6.2)."""
 import random
 from importlib.metadata import version
 
@@ -11,7 +11,7 @@ from pipeline.matching import GEOMETRY, MATCHER
 from research_fusion import calibrated_threshold, evidence_fusion, rank_fusion, variant_name
 from research_matchers import ROTATION_BINS, rotation_bin, rotation_degrees
 from research_semantic import built_up_fraction, class_ids, homography
-from research_stats import adjust_family, compare, holm, mcnemar_exact, paired_bootstrap
+from research_stats import adjust_family, compare
 
 
 def _compare_all(exp, planned, methods):
@@ -317,117 +317,11 @@ def strength_tables(results):
     return pd.DataFrame(rows).T, _comparison_table(strength["comparisons"])
 
 
-def _comparison_table(comparisons, with_means=False):
+def _comparison_table(comparisons):
     rows = {}
     for c in comparisons:
         top1, mrr = c["bootstrap"]["Top-1"], c["bootstrap"]["MRR"]
-        row = {"запитів": c["queries"], "Top-1 a": top1["a"], "Top-1 b": top1["b"]} if with_means else {}
-        row.update({"Δ Top-1": top1["delta"], "p (Голм)": top1["p_holm"], "Δ MRR": mrr["delta"],
-                    "MRR p (Голм)": mrr["p_holm"],
-                    "Мак-Немар": f'{c["mcnemar_top1"]["only_a"]} / {c["mcnemar_top1"]["only_b"]}'})
-        rows[c["label"]] = row
+        rows[c["label"]] = {"Δ Top-1": top1["delta"], "p (Голм)": top1["p_holm"], "Δ MRR": mrr["delta"],
+                            "MRR p (Голм)": mrr["p_holm"],
+                            "Мак-Немар": f'{c["mcnemar_top1"]["only_a"]} / {c["mcnemar_top1"]["only_b"]}'}
     return pd.DataFrame(rows).T
-
-
-# --- Етап 6.3. Підтвердження на всіх запитах --------------------------------------------
-
-def top_k(scores, k):
-    """Маска k кандидатів з найбільшими балами; нічиї — за порядком імен кандидатів."""
-    order = np.argsort(-scores, axis=1, kind="stable")
-    mask = np.zeros(scores.shape, bool)
-    np.put_along_axis(mask, order[:, :k], True, axis=1)
-    return mask
-
-
-def run_confirmation(exp, loma_run, geometry, extra, seg_scores, seg_times):
-    """Зафіксовані до прогону порівняння на всіх запитах; False — етап пропущено."""
-    cfg, results = exp.cfg, exp.results
-    results["stage6_confirm"], results["confirmation"] = {}, {}
-    seg_name = cfg.STRENGTH_SEGMENTATION
-    cheap_names = [f"{name} + LightGlue" for name in cfg.STRENGTH_LIGHTGLUE if f"{name} + LightGlue" in extra]
-    if not cfg.CONFIRMATION or seg_name not in seg_scores or cfg.SHORTLIST_SEGMENTATION not in seg_scores:
-        return False
-
-    all_queries = exp.query_names()
-    loma_geo = np.asarray(geometry.scores, float)
-    loma_seconds = loma_run.seconds + geometry.seconds
-    layout = np.asarray(seg_scores[seg_name], float)
-    layout_seconds = np.asarray(seg_times[seg_name], float)
-    confirm = results["stage6_confirm"]
-    base = GEOMETRY
-
-    # 1–2. Рангове об'єднання та шлюз за інлаєрами з параметрами, зафіксованими за прогонами 4–5.
-    rank_name = f"{base} + {seg_name} | {variant_name('rank', {'alpha': cfg.STRENGTH_RANK_ALPHA})}"
-    evidence_name = f"{base} + {seg_name} | " + variant_name(
-        "evidence", {"weight": cfg.STRENGTH_EVIDENCE_WEIGHT, "inliers": cfg.STRENGTH_EVIDENCE_INLIERS})
-    confirm[base] = exp.evaluate(loma_geo, loma_seconds)
-    confirm[rank_name] = exp.evaluate(rank_fusion(loma_geo, layout, cfg.STRENGTH_RANK_ALPHA),
-                                      loma_seconds + layout_seconds)
-    confirm[evidence_name] = exp.evaluate(
-        evidence_fusion(loma_geo, layout, cfg.STRENGTH_EVIDENCE_WEIGHT, cfg.STRENGTH_EVIDENCE_INLIERS),
-        loma_seconds + layout_seconds)
-    weak_queries = [q for q, best in zip(all_queries, loma_geo.max(1)) if best < cfg.STRATUM_INLIERS]
-    planned = [(rank_name, base, "Рангове об'єднання проти MAGSAC (усі запити)", all_queries),
-               (evidence_name, base, f"Шлюз за інлаєрами проти MAGSAC (< {cfg.STRATUM_INLIERS} інлаєрів)",
-                weak_queries)]
-
-    def rerank(mask, cheap):
-        # Кандидатів зі списку впорядковує LoMa-R + MAGSAC; решта — нижче, за дешевим матчером.
-        return np.where(mask, loma_geo + cheap.max() + 1, cheap)
-
-    # 3. Короткий список: top-K дешевого матчера ∪ top-K сегментації проти top-K' лише матчера.
-    shortlist_seg = np.asarray(seg_scores[cfg.SHORTLIST_SEGMENTATION], float)
-    shortlist_seg_seconds = np.asarray(seg_times[cfg.SHORTLIST_SEGMENTATION], float)
-    seg_top = top_k(shortlist_seg, cfg.SHORTLIST_K)
-    shortlist_info, recall_tests = {}, []
-    for cheap_name in cheap_names:
-        cheap, cheap_seconds = extra[cheap_name][1].scores, extra[cheap_name][1].seconds
-        lists = {"baseline": top_k(cheap, cfg.SHORTLIST_BASELINE_K), "union": top_k(cheap, cfg.SHORTLIST_K) | seg_top}
-        names = {"baseline": f"{cheap_name} top-{cfg.SHORTLIST_BASELINE_K} → {base}",
-                 "union": f"{cheap_name} top-{cfg.SHORTLIST_K} ∪ {cfg.SHORTLIST_SEGMENTATION} top-{cfg.SHORTLIST_K} → {base}"}
-        info, hits = {"methods": names}, {}
-        for kind, mask in lists.items():
-            # Час: дешевий матчер на всіх кандидатах + LoMa-R лише на кандидатах зі списку (+ сегментація).
-            seconds = cheap_seconds + loma_seconds * mask.ravel() + (shortlist_seg_seconds if kind == "union" else 0)
-            confirm[names[kind]] = exp.evaluate(rerank(mask, cheap), seconds)
-            hits[kind] = mask[exp.correct]  # Один правильний кандидат на запит, порядок запитів.
-            info[kind] = {"recall": float(hits[kind].mean()), "mean_size": float(mask.sum(1).mean()),
-                          "seconds_per_query": float(seconds.sum() / len(exp.groups))}
-        recall_tests.append({
-            "label": f"{cheap_name}: повнота списку", "a": names["union"], "b": names["baseline"],
-            "bootstrap": paired_bootstrap(hits["union"], hits["baseline"], samples=cfg.BOOTSTRAP_SAMPLES, seed=cfg.SEED),
-            "mcnemar": mcnemar_exact(hits["union"], hits["baseline"])})
-        shortlist_info[cheap_name] = info
-        planned.append((names["union"], names["baseline"],
-                        f"{cheap_name}: об'єднаний список проти top-{cfg.SHORTLIST_BASELINE_K}", all_queries))
-    # Окрема поправка Голма для тестів повноти списку.
-    for test, adjusted in zip(recall_tests, holm([t["mcnemar"]["p_value"] for t in recall_tests])):
-        test["mcnemar"]["p_holm"] = adjusted
-        test["mcnemar"]["significant"] = adjusted < cfg.SIGNIFICANCE_LEVEL
-
-    comparisons = _compare_all(exp, planned, confirm)
-    results["config"].update(confirmation=cfg.CONFIRMATION, shortlist_segmentation=cfg.SHORTLIST_SEGMENTATION,
-                             shortlist_k=cfg.SHORTLIST_K, shortlist_baseline_k=cfg.SHORTLIST_BASELINE_K)
-    results["confirmation"] = {
-        "split": "all", "queries": len(all_queries), "level": cfg.SIGNIFICANCE_LEVEL, "correction": "Holm",
-        "segmentation": seg_name, "rank_alpha": cfg.STRENGTH_RANK_ALPHA,
-        "evidence_weight": cfg.STRENGTH_EVIDENCE_WEIGHT, "evidence_inliers": cfg.STRENGTH_EVIDENCE_INLIERS,
-        "stratum_inliers": cfg.STRATUM_INLIERS, "weak_queries": len(weak_queries),
-        "methods": {"base": base, "rank": rank_name, "evidence": evidence_name},
-        "shortlist": {"segmentation": cfg.SHORTLIST_SEGMENTATION, "k": cfg.SHORTLIST_K,
-                      "baseline_k": cfg.SHORTLIST_BASELINE_K,
-                      "loma_seconds_per_query": float(loma_seconds.sum() / len(exp.groups)),
-                      "matchers": shortlist_info, "recall_tests": recall_tests},
-        "comparisons": comparisons}
-    return True
-
-
-def confirmation_tables(results):
-    """(порівняння з поправкою Голма, повнота та час коротких списків)."""
-    confirmation = results["confirmation"]
-    shortlist = pd.DataFrame({name: {"повнота top-5": info["baseline"]["recall"], "повнота ∪": info["union"]["recall"],
-                                     "розмір ∪": info["union"]["mean_size"],
-                                     "с/запит top-5": info["baseline"]["seconds_per_query"],
-                                     "с/запит ∪": info["union"]["seconds_per_query"]}
-                              for name, info in confirmation["shortlist"]["matchers"].items()}).T
-    return _comparison_table(confirmation["comparisons"], with_means=True), shortlist

@@ -38,7 +38,7 @@ python3 runpod/runpod_research.py --limit 5 \
 
 Словник, усі значення α та результати порівняння записуються до `results.json` і відображаються у `results_report.html`.
 
-`--dataset-url` задає адресу ZIP-архіву з папками `queries` та `candidates`. За замовчуванням використовується набір UAV-VisLoc з 386 запитів `https://files.nom.ua/uavisloc_rgb_512_386.zip`; підтверджувальний набір з 1000 запитів — `https://files.nom.ua/uavisloc_rgb_512_1000.zip`.
+`--dataset-url` задає адресу ZIP-архіву з папками `queries` та `candidates`. За замовчуванням використовується набір UAV-VisLoc з 386 запитів `https://files.nom.ua/uavisloc_rgb_512_386.zip`; набір з 1000 запитів — `https://files.nom.ua/uavisloc_rgb_512_1000.zip`.
 
 Адреса, розмір, SHA-256 архіву, кількість зображень і час підготовки датасету записуються до результатів дослідження.
 

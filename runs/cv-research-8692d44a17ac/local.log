@@ -1,0 +1,21 @@
+2026-11-30 15:34:50,991 INFO Waiting for direct SSH on pod 45iwsows8c4hsp (startup timeout 180s)
+2026-11-30 15:34:51,606 INFO SSH attempt 1: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=179s
+2026-11-30 15:34:51,606 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-11-30 15:34:58,193 INFO SSH attempt 2: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=172s
+2026-11-30 15:34:58,193 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-11-30 15:35:03,881 INFO SSH attempt 3: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=167s
+2026-11-30 15:35:03,882 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-11-30 15:35:10,025 INFO SSH attempt 4: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=160s
+2026-11-30 15:35:10,026 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-11-30 15:35:15,667 INFO SSH attempt 5: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=155s
+2026-11-30 15:35:15,668 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-11-30 15:35:21,273 INFO SSH attempt 6: pod status=RUNNING, rate=$0.280/h, direct=False, proxy=True, time left=149s
+2026-11-30 15:35:21,273 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-11-30 15:35:26,915 INFO SSH attempt 7: pod status=RUNNING, rate=$0.280/h, direct=True, proxy=True, time left=144s
+2026-11-30 15:35:26,915 INFO Connecting to root@213.173.108.25:13796 using /Users/serhiy/.ssh/id_ed25519_2026
+2026-11-30 15:35:27,813 INFO SSH authenticated successfully; starting remote work
+2026-11-30 15:35:28,755 INFO Cloning repository branch main
+2026-11-30 15:35:30,523 INFO Repository cloned; uploading worker
+2026-11-30 15:35:32,564 INFO Starting dependency installation and notebook execution
+2026-11-30 15:43:54,672 INFO Retrieving available artifacts before termination
+2026-11-30 15:44:01,856 INFO Terminating pod 45iwsows8c4hsp

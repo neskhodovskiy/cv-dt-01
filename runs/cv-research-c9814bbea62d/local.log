@@ -1,0 +1,19 @@
+2026-12-01 20:41:12,620 INFO Waiting for direct SSH on pod hi7hsqte6uu8j4 (startup timeout 180s)
+2026-12-01 20:41:13,188 INFO SSH attempt 1: pod status=RUNNING, rate=$0.250/h, direct=False, proxy=True, time left=179s
+2026-12-01 20:41:13,188 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 20:41:19,019 INFO SSH attempt 2: pod status=RUNNING, rate=$0.250/h, direct=False, proxy=True, time left=173s
+2026-12-01 20:41:19,019 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 20:41:24,704 INFO SSH attempt 3: pod status=RUNNING, rate=$0.250/h, direct=False, proxy=True, time left=167s
+2026-12-01 20:41:24,704 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 20:41:30,298 INFO SSH attempt 4: pod status=RUNNING, rate=$0.250/h, direct=False, proxy=True, time left=162s
+2026-12-01 20:41:30,298 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 20:41:36,107 INFO SSH attempt 5: pod status=RUNNING, rate=$0.250/h, direct=False, proxy=True, time left=156s
+2026-12-01 20:41:36,107 WARNING RunPod reports only proxy SSH; waiting for a public direct TCP/22 endpoint.
+2026-12-01 20:41:41,781 INFO SSH attempt 6: pod status=RUNNING, rate=$0.250/h, direct=True, proxy=True, time left=150s
+2026-12-01 20:41:41,781 INFO Connecting to root@213.173.108.196:14705 using /Users/serhiy/.ssh/id_ed25519_2026
+2026-12-01 20:41:42,738 INFO SSH authenticated successfully; starting remote work
+2026-12-01 20:41:43,740 INFO Cloning repository branch main
+2026-12-01 20:41:45,698 INFO Repository cloned; uploading worker
+2026-12-01 20:41:47,852 INFO Starting dependency installation and notebook execution
+2026-12-01 21:29:36,924 INFO Retrieving available artifacts before termination
+2026-12-01 21:29:43,117 INFO Terminating pod hi7hsqte6uu8j4

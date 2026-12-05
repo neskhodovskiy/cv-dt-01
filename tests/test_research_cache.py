@@ -243,17 +243,14 @@ class ResearchCacheTests(unittest.TestCase):
 
     def test_notebook_warm_path_skips_model_constructors(self):
         """Run the actual stage cells against prefilled caches; model calls must fail if attempted."""
-        cache = self.make_cache()
         cells = [''.join(cell['source']) for cell in json.loads(NOTEBOOK.read_text())['cells']
                  if cell['cell_type'] == 'code']
         by_marker = {src.splitlines()[0]: src for src in cells}
-        base_packages = ('torch', 'torchvision', 'numpy', 'pillow')
-        seg_packages = (*base_packages, 'transformers', 'huggingface-hub', 'safetensors', 'tokenizers', 'scipy')
+        classes = {'text': 'text', 'logo': 'logo'}
+        weights = {'loma_R.pth': 'sha1'}
         loma_dir = self.root / 'loma'
         loma_dir.mkdir()
         (loma_dir / '__init__.py').write_text('# mock loma')
-        weights = {'loma_R.pth': 'sha1'}
-        classes = {'text': 'text', 'logo': 'logo'}
         points = [[(np.zeros((0, 2), dtype=np.float32), np.zeros((0, 2), dtype=np.float32))] * 2]
         matches = pack_matches(points, [0.1, 0.2])
         segmentation = {"nodes": np.array([[0.8, 0.1]]), "graphs": np.array([[0.9, 0.2]]),
@@ -267,13 +264,6 @@ class ResearchCacheTests(unittest.TestCase):
             @classmethod
             def from_pretrained(cls, *args, **kwargs):
                 raise AssertionError('weight loader called on a cache hit')
-
-        class FakeInference(contextlib.ContextDecorator):
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *exc):
-                return False
 
         class FakeSam(NeverLoad):
             model_id = 'facebook/sam3'
@@ -290,59 +280,59 @@ class ResearchCacheTests(unittest.TestCase):
         loma.features = loma_features
         transformers = types.ModuleType('transformers')
         transformers.AutoImageProcessor = transformers.SegformerForSemanticSegmentation = NeverLoad
-        ndimage = types.ModuleType('scipy.ndimage')
-        ndimage.label = NeverLoad
         sam = types.ModuleType('sam3_segmentation')
         sam.Sam3Segmenter = FakeSam
-        modules = {'loma': loma, 'loma.device': loma_device, 'loma.features': loma_features, 'transformers': transformers,
-                   'scipy.ndimage': ndimage, 'sam3_segmentation': sam}
-        results = {'config': {}, 'stage1': {}, 'stage2': {}, 'stage3': {},
-                   'result_cache': {}, 'run_timing': {'stages_s': {}}}
-        namespace = dict(
-            np=np, Path=Path, time=time, result_cache=cache, results=results, groups=self.groups,
-            BASE_CACHE_PACKAGES=base_packages, SEG_CACHE_PACKAGES=seg_packages,
-            SEGFORMER_MODEL='segformer-test', SAM3_CLASSES=classes, SEED=42,
-            torch=types.SimpleNamespace(inference_mode=FakeInference, float32='float32'),
-            device=types.SimpleNamespace(type='cpu'), checkpoint_identity=lambda *_: weights,
-            hf_revision=lambda _: 'immutable-test-revision', pack_matches=pack_matches,
-            matches_digest=matches_digest, pack_segmentation=pack_segmentation,
-            unpack_segmentation=unpack_segmentation, unpack_masks=unpack_masks, MASK_SIZE=128, display=lambda _: None,
-            table=lambda methods: methods, save=lambda: None,
-            LOMA_MIXED_PRECISION=False, warnings=__import__('warnings'), split_metrics=split_metrics,
-            query_split=make_split([q.name for q, _ in self.groups], 0.5, 42),
-        )
-        common = ast.parse(by_marker['# cache-stage: common'])
-        functions = [node for node in common.body if isinstance(node, ast.FunctionDef)
-                     and node.name in ('cache_load', 'cache_store', 'evaluate', 'timing', 'leader')]
-        exec(compile(ast.Module(body=functions, type_ignores=[]), '<notebook helpers>', 'exec'), namespace)
-        with patch('research_cache.version', return_value='test-version'), patch.dict(sys.modules, modules):
-            lg_key = cache.key('LoMa-R', {'num_keypoints': 2048, 'filter_threshold': 0.1, 'weights': weights, 'mp': False,
-                                         'float32_descriptor': True},
-                               ('# cache-stage: common', '# cache-stage: loma'),
-                               (*base_packages, 'lomatch', 'einops', 'opencv-python'),
-                               [loma_dir / '__init__.py'])
-            cache.store('LoMa-R', lg_key, matches)
-            geo_key = cache.key('MAGSAC', {'loma_key': lg_key, 'matches': matches_digest(matches)},
-                                ('# cache-stage: common', '# cache-stage: geometry'), ('numpy', 'opencv-python'))
-            cache.store('MAGSAC', geo_key, {'scores': np.array([[0, 0]]), 'seconds': np.array([0.01, 0.02])})
-            seg_key = cache.key('SegFormer', {'model': 'segformer-test', 'revision': 'immutable-test-revision', 'mask_size': 128},
-                                ('# cache-stage: common', '# cache-stage: segformer'), seg_packages,
-                                (Path('segmentation_runner.py'),))
-            cache.store('SegFormer', seg_key, segmentation)
-            sam_key = cache.key('SAM3', {'model': FakeSam.model_id, 'revision': 'immutable-test-revision',
-                                 'classes': list(classes.items()), 'threshold': 0.5, 'mask_threshold': 0.5,
-                                 'mask_size': 128},
-                                ('# cache-stage: common', '# cache-stage: segformer', '# cache-stage: sam3'),
-                                seg_packages, (Path('sam3_segmentation.py'), Path('segmentation_runner.py')))
-            cache.store('SAM3', sam_key, segmentation)
+        modules = {'loma': loma, 'loma.device': loma_device, 'loma.features': loma_features,
+                   'transformers': transformers, 'sam3_segmentation': sam}
+
+        import torch
+        from pipeline import experiment, matching, segmentation as seg_module
+        # Parameters come from the notebook's own configuration cell.
+        settings = {}
+        exec(cells[0], settings)
+        cfg = experiment.collect_settings(settings)
+        cfg.LIMIT, cfg.SEGFORMER_MODEL, cfg.SAM3_CLASSES = 1, 'segformer-test', classes
+        cfg.RESULTS_PATH = self.root / 'results.json'
+        revision = 'immutable-test-revision'
+        with patch('research_cache.version', return_value='test-version'), patch.dict(sys.modules, modules), \
+                patch.dict('os.environ', {'RESEARCH_CACHE_DIR': str(self.root / 'cache')}), \
+                patch('pipeline.experiment.write_report'), \
+                patch('pipeline.matching.checkpoint_identity', return_value=weights), \
+                patch('pipeline.segmentation.hf_revision', return_value=revision):
+            exp = experiment.Experiment(cfg, torch.device('cpu'), groups=self.groups, notebook_path=NOTEBOOK)
+            lg_key = exp.cache_key('LoMa-R', {'num_keypoints': 2048, 'filter_threshold': 0.1, 'weights': weights,
+                                              'mp': False, 'float32_descriptor': True},
+                                   ('# cache-stage: common', '# cache-stage: loma'),
+                                   (*experiment.BASE_CACHE_PACKAGES, *matching.LOMA_PACKAGES),
+                                   (*matching.MATCHING_FILES, loma_dir / '__init__.py'))
+            exp.cache.store('LoMa-R', lg_key, matches)
+            geo_key = exp.cache_key('MAGSAC', {'loma_key': lg_key, 'matches': matches_digest(matches)},
+                                    ('# cache-stage: common', '# cache-stage: geometry'), ('numpy', 'opencv-python'),
+                                    matching.MATCHING_FILES)
+            exp.cache.store('MAGSAC', geo_key, {'scores': np.array([[0, 0]]), 'seconds': np.array([0.01, 0.02])})
+            seg_key = exp.cache_key('SegFormer', {'model': 'segformer-test', 'revision': revision, 'mask_size': 128},
+                                    ('# cache-stage: common', '# cache-stage: segformer'),
+                                    experiment.SEG_CACHE_PACKAGES, seg_module.SEGMENTATION_FILES)
+            exp.cache.store('SegFormer', seg_key, segmentation)
+            sam_key = exp.cache_key('SAM3', {'model': FakeSam.model_id, 'revision': revision,
+                                             'classes': list(classes.items()), 'threshold': 0.5,
+                                             'mask_threshold': 0.5, 'mask_size': 128},
+                                    ('# cache-stage: common', '# cache-stage: segformer', '# cache-stage: sam3'),
+                                    experiment.SEG_CACHE_PACKAGES,
+                                    (Path('sam3_segmentation.py'), *seg_module.SEGMENTATION_FILES))
+            exp.cache.store('SAM3', sam_key, segmentation)
+            namespace = {'exp': exp, 'display': lambda _: None, 'table': experiment.table,
+                         'match_counts': experiment.match_counts, 'metric_delta': experiment.metric_delta,
+                         'timing': experiment.timing}
             for stage in ('loma', 'geometry', 'segformer', 'sam3'):
                 exec(by_marker['# cache-stage: ' + stage], namespace)
+        results = exp.results
         self.assertEqual({name: record['status'] for name, record in results['result_cache'].items()},
                          {name: 'hit' for name in ('LoMa-R', 'MAGSAC', 'SegFormer', 'SAM3')})
         self.assertEqual(results['stage3_sam']['SAM3']['metrics']['Top-1'], 1.0)
         self.assertAlmostEqual(results['stage3_sam']['SAM3']['timing']['total_s'], 0.3)
         self.assertIn('split_metrics', results['stage3_sam']['SAM3'])
-        self.assertEqual(loma_features.amp_dtype, namespace['torch'].float32)
+        self.assertEqual(loma_features.amp_dtype, torch.float32)
 
 
 if __name__ == '__main__':

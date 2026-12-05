@@ -266,7 +266,7 @@ def main():
     parser.add_argument("--segformer-model", default=None, help="Override SEGFORMER_MODEL in the notebook")
     parser.add_argument("--sam3-classes", type=parse_sam3_classes, default=None,
                         help='Override SAM3_CLASSES with a JSON object, e.g. {"text":"printed text","logo":"brand logo"}')
-    parser.add_argument("--dataset-url", default="https://files.nom.ua/synthetic.zip",
+    parser.add_argument("--dataset-url", default="https://files.nom.ua/uavisloc_rgb_512_386.zip",
                         help="Dataset ZIP URL (default: %(default)s)")
     parser.add_argument("--wait-minutes", type=int, default=0, help="0 waits indefinitely without renting a Pod")
     parser.add_argument("--dry-run", action="store_true", help="List eligible GPUs, never create a Pod")

@@ -10,7 +10,7 @@ from urllib.parse import urlsplit, unquote
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-DEFAULT_URL = "https://files.nom.ua/synthetic.zip"
+DEFAULT_URL = "https://files.nom.ua/uavisloc_rgb_512_386.zip"
 
 
 def prepare(url, cache_dir=None):

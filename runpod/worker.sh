@@ -19,7 +19,10 @@ fi
 echo "Persistent caches: HF_HOME=$HF_HOME TORCH_HOME=$TORCH_HOME PIP_CACHE_DIR=$PIP_CACHE_DIR"
 echo "Research result cache: ${RESEARCH_CACHE_DIR:-disabled}"
 echo "Preparing dataset"
-python3.12 runpod/prepare_dataset.py --dataset-url "${2:-https://files.nom.ua/uavisloc_rgb_512_386.zip}" --cache-dir /workspace/cache/datasets
+dataset_url="${2:-https://files.nom.ua/uavisloc_rgb_512_386.zip}"
+python3.12 runpod/prepare_dataset.py --dataset-url "$dataset_url" --cache-dir /workspace/cache/datasets
+# The notebook dataset cell then sees this set is prepared and does not download another one.
+export RESEARCH_DATASET_URL="$dataset_url"
 python3.12 -m venv .runpod-venv
 source .runpod-venv/bin/activate
 python -m pip install --upgrade pip

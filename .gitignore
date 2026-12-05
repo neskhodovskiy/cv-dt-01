@@ -1,7 +1,6 @@
 .venv
 .ipynb_checkpoints
 .idea
-preparation
 results.json
 data
 # Результати прогонів RunPod зберігаються в git; службові файли оренди — ні.

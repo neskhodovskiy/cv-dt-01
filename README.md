@@ -13,6 +13,9 @@
 | [`runpod/`](runpod/README.md) | запуск ноутбука на GPU RunPod і підготовка датасету |
 | `preparation/` | скрипти для самостійної підготовки датасету з UAV-VisLoc |
 | `tests/` | тести коду |
+| [`demo.py`](demo.py), `localization/` | демо робочого конвеєра локалізації (розділ 7) |
+| [`demo_pipeline.ipynb`](demo_pipeline.ipynb) | те саме демо покроково в ноутбуці |
+| [`docs/architecture/`](docs/architecture/ARCHITECTURE.md) | архітектура системи на основі курсової (ДЗ 18): вимоги, бюджет затримки, відмови, [ADR-001](docs/architecture/ADR-001.md) |
 
 ## 1. Повні висновки — `CONCLUSIONS.html`
 
@@ -207,3 +210,70 @@ python3 -c "import json, research_report; research_report.write_report(json.load
 ```sh
 PYTHONPATH=. python -m unittest discover -s tests -p 'test_*.py'
 ```
+
+## 7. Демо конвеєра локалізації (архітектура, ДЗ 18)
+
+Найкращий результат дослідження, зібраний у робочий конвеєр: кадр з дрона → тайл карти серед 10 кандидатів. Архітектура системи
+довкола нього (вимоги, бюджет затримки, драбина деградації, вартість) — у [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md).
+
+| Рівень | Що працює | Top-1, 1 000 запитів, RTX 4000 Ada | Час запиту на GPU |
+|---|---|---|---|
+| **L0** | шортліст «LightGlue top-3 ∪ SegFormer top-3» → LoMa-R + MAGSAC | 0.748 PNG / 0.732 JPEG q90 | ≈ 589 мс |
+| **L1** | лише SuperPoint + LightGlue + MAGSAC (режим під тротлінгом GPU) | 0.35 | ≈ 149 мс |
+
+Для кожного запиту демо друкує шортліст, вибраний тайл, чи він правильний, позначку «низька довіра» (у кращого < 15 інлаєрів
+або 1-й / 2-й < 1.5 — такий фікс автопілоту не віддається) і час кожної стадії, а в кінці — Top-1 і p50 / p95. Звіт
+`demo_out/demo_report.html` — один файл із зображеннями відповідностей, відкривається без Python і без інтернету.
+
+Набір `demo_data/` — 6 запитів (32 МБ) з `uavisloc_rgb_512`, підібраних за замірами ДЗ 18: на s002, s005, s012 правильний тайл
+знаходив лише L0, на s004, s011 — обидва рівні, на s001 помилялися обидва. Порядок кандидатів перемішується з фіксованим зерном,
+бо в цьому наборі правильний тайл завжди перший і при рівних балах його вибрало б саме сортування (заміри ДЗ 18 робились
+без перемішування, тож у демо L1 може помилятися частіше). На 6 запитах Top-1 — ілюстрація,
+а не оцінка. Будь-який інший набір курсової підставляється через `--data`.
+
+### Локально в Docker (CPU, повний L0) — рекомендовано на Intel Mac
+
+На Intel Mac PyTorch закінчується на 2.2.2, а LoMa-R потребує 2.8, тож повний конвеєр працює в Linux-контейнері. Потрібен
+Docker Desktop. Збирання один раз завантажує залежності й ваги (≈ 3 ГБ); далі контейнер працює без інтернету.
+
+```sh
+docker build -t uav-loc-demo .
+docker run --rm -v "$PWD/demo_out:/app/demo_out" uav-loc-demo                       # demo_data/, L0 і L1
+docker run --rm -v "$PWD/demo_out:/app/demo_out" uav-loc-demo --mode L0 --names s002  # один запит
+docker run --rm -v "$PWD/../data/uavisloc_rgb_512:/data:ro" -v "$PWD/demo_out:/app/demo_out" uav-loc-demo --data /data --queries 10
+open demo_out/demo_report.html
+```
+
+На CPU запит L0 триває десятки секунд, а підготовка карти (ознаки 60 тайлів) — кілька хвилин; для показу наживо зручно взяти
+один-два запити (`--names`), а повний звіт підготувати заздалегідь.
+
+### Нативно (без Docker)
+
+```sh
+python demo.py                    # L0 і L1; потрібен профіль з LoMa-R (CUDA, Apple Silicon або Windows)
+python demo.py --mode L1          # лише L1 — працює і в профілі Intel Mac (requirements-intel-mac.txt)
+python demo.py --data dataset --queries 20 --png
+jupyter notebook demo_pipeline.ipynb
+```
+
+### На GPU RunPod
+
+Скрипт пакує код і набір з локальної теки (пушити не треба), орендує GPU до $0.50/год на тому ж томі `cv-dt-01-cache`,
+запускає `demo.py`, забирає звіт у `demo_out_runpod/` і видаляє Pod. Ліміт оренди — 30 хв.
+
+```sh
+export RUNPOD_API_KEY='your-key'
+python3 runpod/runpod_demo.py --dry-run
+python3 runpod/runpod_demo.py --allow-local-expiry
+python3 runpod/runpod_demo.py --data ../data/uavisloc_rgb_512 --demo-args "--queries 100" --max-hours 1
+```
+
+| Файл | Що це |
+|---|---|
+| `localization/pipeline.py` | стадії L0 / L1, підготовка карти, «низька довіра»; ті самі параметри, що в курсовій і в замірах ДЗ 18 |
+| `localization/data.py` | запити й кандидати у форматі датасету курсової |
+| `localization/report.py` | HTML-звіт і `demo_results.json` |
+| `demo.py` | одна команда для демо |
+| `Dockerfile`, `requirements-docker-cpu.txt` | образ для CPU з вагами всередині |
+| `runpod/runpod_demo.py`, `runpod/demo_worker.sh` | запуск демо на RunPod |
+| `docs/architecture/` | ARCHITECTURE.md, ADR-001.md, схема C4, бюджет затримки, сценарій відмови, `report.json` |

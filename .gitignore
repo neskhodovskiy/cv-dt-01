@@ -10,3 +10,6 @@ data
 /runs/*/volume_id.txt
 /dataset/
 /dataset.zip
+# Результати демо (звіт генерується командою demo.py).
+/demo_out/
+/demo_out_runpod/

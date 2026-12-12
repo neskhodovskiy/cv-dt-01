@@ -1,0 +1,9 @@
+*
+!requirements-common.txt
+!requirements-docker-cpu.txt
+!localization/
+!research_semantic.py
+!demo.py
+!demo_data/
+!docs/architecture/
+**/__pycache__
